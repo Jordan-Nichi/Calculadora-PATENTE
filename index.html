@@ -3,527 +3,1039 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema de Gestión Tributaria Automotor - Muni</title>
+    <title>Sistema Único de Liquidación Municipal 2026 - Napenay</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <style>
-        body {
-            background-color: #f4f7f6;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; transition: background-color 0.3s; }
+        .header { background-color: #1a4331; color: white; padding: 20px 0; box-shadow: 0 4px 6px rgba(0,0,0,0.1); position: relative; }
+        .nav-tabs .nav-link { color: #1a4331; font-weight: bold; }
+        .nav-tabs .nav-link.active { background-color: #2d6a4f; color: white; border-color: #2d6a4f; }
+        .card-custom { border: none; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .section-title { color: #2d6a4f; font-weight: bold; border-bottom: 2px solid #e9ecef; padding-bottom: 5px; margin-bottom: 15px; }
+        .ticket { background-color: #ffffff; border: 2px dashed #ccc; border-radius: 8px; padding: 15px; margin-bottom: 15px; color: #333; }
+        .ticket-title { font-weight: bold; color: #1a4331; border-bottom: 1px solid #eee; padding-bottom: 8px; margin-bottom: 10px; text-transform: uppercase; }
+        .result-card { background: linear-gradient(135deg, #1a4331 0%, #2d6a4f 100%); color: white; }
+        .total-amount { font-size: 2.2rem; font-weight: bold; text-shadow: 1px 1px 2px rgba(0,0,0,0.2); }
+        .btn-calcular { background-color: #2d6a4f; color: white; font-weight: bold; border: none; padding: 12px 20px; font-size: 1.1rem; width: 100%; margin-top: 10px;}
+        .btn-calcular:hover { background-color: #1b4332; color: white; }
+        .info-box { background-color: #e9ecef; border-left: 4px solid #2d6a4f; padding: 10px; font-size: 0.85rem; margin-bottom: 15px; }
+        
+        /* Estilos para el selector de color */
+        .color-picker-container { position: absolute; top: 15px; right: 20px; text-align: center; }
+        #bgColorPicker { cursor: pointer; border: 2px solid #fff; border-radius: 5px; height: 35px; width: 50px; padding: 0; }
+        
+        /* Estilos para el botón gigante de "Solo Año Actual" */
+        .btn-solo-actual {
+            background-color: #d1e7dd; border: 2px solid #198754; border-radius: 8px; padding: 15px;
+            cursor: pointer; transition: all 0.2s;
         }
-        .header {
-            background-color: #1a4331;
-            color: white;
-            padding: 20px 0;
-            margin-bottom: 30px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-        .card-custom {
-            border: none;
-            border-radius: 10px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-        }
-        .ticket {
-            background-color: #ffffff;
-            border: 2px dashed #ccc;
-            border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 15px;
-            color: #333;
-        }
-        .ticket-title {
-            font-weight: bold;
-            color: #1a4331;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 8px;
-            margin-bottom: 10px;
-            text-transform: uppercase;
-        }
-        .result-card {
-            background: linear-gradient(135deg, #1a4331 0%, #2d6a4f 100%);
-            color: white;
-        }
-        .form-label {
-            font-weight: 600;
-            color: #495057;
-            font-size: 0.9rem;
-        }
-        .btn-calcular {
-            background-color: #2d6a4f;
-            color: white;
-            font-weight: bold;
-            border: none;
-            padding: 12px 20px;
-            font-size: 1.1rem;
-        }
-        .btn-calcular:hover {
-            background-color: #1b4332;
-            color: white;
-        }
-        .total-amount {
-            font-size: 2.2rem;
-            font-weight: bold;
-            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
-        }
-        .section-title {
-            color: #2d6a4f;
-            font-weight: bold;
-            border-bottom: 2px solid #e9ecef;
-            padding-bottom: 5px;
-            margin-bottom: 15px;
-        }
-        .highlight-input {
-            border: 2px solid #2d6a4f;
-            background-color: #f8fffb;
-        }
-        .radio-box {
-            background: #e9ecef;
-            padding: 10px;
-            border-radius: 5px;
-            margin-bottom: 15px;
-            border: 1px solid #ced4da;
-        }
+        .btn-solo-actual:hover { background-color: #badbcc; }
+        .btn-solo-actual.active { background-color: #198754; color: white !important; }
+        .btn-solo-actual.active .text-success { color: white !important; }
     </style>
 </head>
 <body>
 
-    <div class="header text-center">
-        <h2>Sistema de Cálculo de Patentes 2026</h2>
-        <p class="mb-0">Autor: Jordan_Nichi</p>
-    </div>
-
-    <div class="container">
-        <div class="row">
-            <!-- Formulario -->
-            <div class="col-lg-5 mb-4">
-                <div class="card card-custom p-4 h-100">
-                    <form id="calcForm">
-                        
-                        <h5 class="section-title">1. Estado en Municipio</h5>
-                        <div class="radio-box">
-                            <div class="form-check mb-2">
-                                <input class="form-check-input" type="radio" name="estadoMunicipio" id="estadoInscripto" value="inscripto" checked>
-                                <label class="form-check-label fw-bold text-success" for="estadoInscripto">
-                                    Ya Inscripto (Cálculo Normal)
-                                </label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="estadoMunicipio" id="estadoPrimeraVez" value="primeraVez">
-                                <label class="form-check-label fw-bold text-primary" for="estadoPrimeraVez">
-                                    Primera Vez (No inscripto)
-                                </label>
-                            </div>
-                        </div>
-
-                        <h5 class="section-title">2. Datos del Vehículo</h5>
-                        <div class="mb-3">
-                            <label for="tipoVehiculo" class="form-label">Tipo de Vehículo</label>
-                            <select class="form-select" id="tipoVehiculo" required>
-                                <option value="" selected disabled>Seleccione...</option>
-                                <option value="automovil">Automóvil</option>
-                                <option value="motocicleta">Motocicleta / Ciclomotor</option>
-                                <option value="camioneta">Camioneta / Camión</option>
-                            </select>
-                        </div>
-                        <div class="mb-3">
-                            <label for="anioAuto" class="form-label">Año de Fabricación (Modelo)</label>
-                            <input type="number" class="form-control" id="anioAuto" min="1950" max="2027" placeholder="Ej. 2014" required disabled>
-                        </div>
-
-                        <div class="mb-3 d-none" id="divCategoria">
-                            <label for="categoria" class="form-label">Categoría (Peso / Cilindrada)</label>
-                            <select class="form-select" id="categoria">
-                                <option value="" selected disabled>Seleccione primero el tipo...</option>
-                            </select>
-                        </div>
-                        
-                        <div class="mb-3 d-none" id="divMontoManual">
-                            <label for="montoBaseManual" class="form-label text-primary">Ingreso Manual del Monto Base ($)</label>
-                            <input type="number" class="form-control border-primary" id="montoBaseManual" step="any" placeholder="Ej. 53000">
-                        </div>
-
-                        <div id="divPeriodoDeuda">
-                            <h5 class="section-title mt-4">3. Período de Deuda</h5>
-                            <div class="mb-3">
-                                <label for="anioDesde" class="form-label">Debe desde el Año:</label>
-                                <input type="number" class="form-control highlight-input" id="anioDesde" value="2022" required>
-                                <div class="form-text text-danger">Máximo 5 años atrasados (Prescripción).</div>
-                            </div>
-                        </div>
-
-                        <h5 class="section-title mt-4">4. Fecha de Pago y Tasas</h5>
-                        <div class="row mb-3">
-                            <div class="col-6">
-                                <label for="mesActual" class="form-label">Mes Actual</label>
-                                <input type="number" class="form-control highlight-input" id="mesActual" min="1" max="12" required>
-                            </div>
-                            <div class="col-6">
-                                <label for="anioActual" class="form-label">Año Actual</label>
-                                <input type="number" class="form-control highlight-input" id="anioActual" min="2024" required>
-                            </div>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label for="derechoOficina" class="form-label">Derecho de Oficina ($)</label>
-                            <input type="number" class="form-control" id="derechoOficina" value="5000" step="any" required>
-                        </div>
-
-                        <div class="form-check mb-2" id="divCobraActual">
-                            <input class="form-check-input" type="checkbox" id="cobraActual" checked>
-                            <label class="form-check-label" for="cobraActual">
-                                Incluir recibo del Año Actual
-                            </label>
-                        </div>
-                        
-                        <div class="form-check mb-3">
-                            <input class="form-check-input" type="checkbox" id="bajaTramite">
-                            <label class="form-check-label text-danger" for="bajaTramite" style="font-weight: 500;">
-                                Dar de baja trámite (+ $ 11.000)
-                            </label>
-                        </div>
-
-                        <button type="submit" class="btn btn-calcular w-100 mt-2">Generar Recibo/s</button>
-                    </form>
-                </div>
-            </div>
-
-            <!-- Resultados -->
-            <div class="col-lg-7">
-                <div class="card card-custom result-card p-4 h-100 d-flex flex-column">
-                    <h3 class="mb-3 text-center" style="border-bottom: 1px solid rgba(255,255,255,0.3); padding-bottom: 15px;">Liquidación Municipal</h3>
-                    
-                    <div id="ticketsContainer" style="overflow-y: auto; flex-grow: 1;">
-                        
-                        <!-- Ticket 1: Inscripto - Atrasados -->
-                        <div class="ticket d-none" id="ticketAtrasados">
-                            <div class="ticket-title">Recibo 1: Años Atrasados (<span id="txtR1Periodo"></span>)</div>
-                            <div class="d-flex justify-content-between">
-                                <span>Años adeudados:</span>
-                                <span class="fw-bold" id="txtR1Anos"></span>
-                            </div>
-                            <div class="d-flex justify-content-between text-muted" style="font-size: 0.85rem;">
-                                <span>(Base $ <span id="txtR1BaseUnitaria"></span> x <span id="txtR1AnosNum"></span> años)</span>
-                                <span id="txtR1BaseTotal"></span>
-                            </div>
-                            <div class="d-flex justify-content-between mt-2">
-                                <span>Meses de mora totales:</span>
-                                <span class="fw-bold" id="txtR1Meses"></span>
-                            </div>
-                            <div class="d-flex justify-content-between text-danger" style="font-size: 0.9rem;">
-                                <span>Recargo (<span id="txtR1Porcentaje"></span>%):</span>
-                                <span id="txtR1Recargo"></span>
-                            </div>
-                            <div class="d-flex justify-content-between text-primary mt-1" style="font-size: 0.9rem;">
-                                <span>Derecho de Oficina:</span>
-                                <span id="txtR1Oficina"></span>
-                            </div>
-                            <div class="d-flex justify-content-between text-danger mt-1 d-none" id="divR1Baja" style="font-size: 0.9rem;">
-                                <span>Trámite de Baja:</span>
-                                <span>$ 11,000.00</span>
-                            </div>
-                            <div class="d-flex justify-content-between mt-2 pt-2" style="border-top: 1px solid #eee;">
-                                <span class="fw-bold">Total Recibo 1:</span>
-                                <span class="fw-bold fs-5 text-success" id="txtR1Total"></span>
-                            </div>
-                        </div>
-
-                        <!-- Ticket 2: Inscripto - Actual -->
-                        <div class="ticket d-none" id="ticketActual">
-                            <div class="ticket-title">Recibo 2: Año Actual (<span id="txtR2Anio"></span>)</div>
-                            <div class="d-flex justify-content-between">
-                                <span>Monto Base:</span>
-                                <span class="fw-bold" id="txtR2Base"></span>
-                            </div>
-                            <div class="d-flex justify-content-between mt-1">
-                                <span>Meses de mora:</span>
-                                <span class="fw-bold" id="txtR2Meses"></span>
-                            </div>
-                            <div class="d-flex justify-content-between text-danger" style="font-size: 0.9rem;">
-                                <span>Recargo (<span id="txtR2Porcentaje"></span>%):</span>
-                                <span id="txtR2Recargo"></span>
-                            </div>
-                            <div class="d-flex justify-content-between text-primary mt-1" style="font-size: 0.9rem;">
-                                <span>Derecho de Oficina:</span>
-                                <span id="txtR2Oficina"></span>
-                            </div>
-                            <div class="d-flex justify-content-between mt-2 pt-2" style="border-top: 1px solid #eee;">
-                                <span class="fw-bold">Total Recibo 2:</span>
-                                <span class="fw-bold fs-5 text-success" id="txtR2Total"></span>
-                            </div>
-                        </div>
-
-                        <!-- Ticket 3: Primera Vez (No Inscripto) -->
-                        <div class="ticket d-none" id="ticketPrimeraVez">
-                            <div class="ticket-title">Recibo Único: Inscripción Primera Vez</div>
-                            <div class="d-flex justify-content-between">
-                                <span>Monto Base (Año <span id="txtPVAnioAuto"></span>):</span>
-                                <span class="fw-bold" id="txtPVBase"></span>
-                            </div>
-                            <div class="d-flex justify-content-between text-warning mt-1" style="font-size: 0.95rem; font-weight: bold;">
-                                <span>Alta / Inscripción (10%):</span>
-                                <span id="txtPV10"></span>
-                            </div>
-                            <div class="d-flex justify-content-between mt-2">
-                                <span>Mora histórica (<span id="txtPVMeses"></span> meses):</span>
-                                <span class="fw-bold text-danger" id="txtPVRecargo"></span>
-                            </div>
-                            <div class="d-flex justify-content-between text-muted" style="font-size: 0.8rem;">
-                                <span colspan="2">*Calculado desde el modelo, tope legal 5 años atrasados.</span>
-                            </div>
-                            <div class="d-flex justify-content-between text-primary mt-2" style="font-size: 0.9rem;">
-                                <span>Derecho de Oficina:</span>
-                                <span id="txtPVOficina"></span>
-                            </div>
-                            <div class="d-flex justify-content-between text-danger mt-1 d-none" id="divPVBaja" style="font-size: 0.9rem;">
-                                <span>Trámite de Baja:</span>
-                                <span>$ 11,000.00</span>
-                            </div>
-                            <div class="d-flex justify-content-between mt-2 pt-2" style="border-top: 1px solid #eee;">
-                                <span class="fw-bold">Total Recibo:</span>
-                                <span class="fw-bold fs-5 text-success" id="txtPVTotal"></span>
-                            </div>
-                        </div>
-
-                    </div>
-                    
-                    <div class="mt-3 pt-3 text-center d-none" id="divGranTotal" style="border-top: 1px solid rgba(255,255,255,0.3);">
-                        <span class="d-block mb-1 fs-5">SUMA TOTAL A PAGAR (AMBOS RECIBOS)</span>
-                        <div class="total-amount text-warning" id="resTotal">$ 0.00</div>
-                    </div>
-                </div>
-            </div>
+    <div class="header text-center mb-4">
+        <h2>Sistema Único de Liquidación Municipal 2026</h2>
+        <p class="mb-0">Municipalidad de Napenay | Autor: Jordan_Nichi</p>
+        
+        <!-- Selector de Color de Fondo -->
+        <div class="color-picker-container d-none d-md-block">
+            <label for="bgColorPicker" class="d-block small fw-bold text-white mb-1">Color de Fondo</label>
+            <input type="color" id="bgColorPicker" value="#f4f7f6" onchange="changeBgColor()">
         </div>
     </div>
 
+    <div class="container">
+        <ul class="nav nav-tabs mb-4" id="myTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="inmobiliario-tab" data-bs-toggle="tab" data-bs-target="#inmobiliario" type="button">🏠 Inmobiliario y ABL</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="patentes-tab" data-bs-toggle="tab" data-bs-target="#patentes" type="button">🚗 Patentes</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="comercio-tab" data-bs-toggle="tab" data-bs-target="#comercio" type="button">🏪 Comercio</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="cementerio-tab" data-bs-toggle="tab" data-bs-target="#cementerio" type="button">🪦 Cementerio</button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="myTabContent">
+            <!-- ============================== MÓDULO INMOBILIARIO ============================== -->
+            <div class="tab-pane fade show active" id="inmobiliario" role="tabpanel">
+                <div class="row">
+                    <div class="col-lg-6 mb-4">
+                        <div class="card card-custom p-4 h-100">
+                            <h5 class="section-title">Impuesto Inmobiliario y Tasas (ABL)</h5>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Tipo de Propiedad (Art. 1 y 2):</label>
+                                <select class="form-select" id="inmoTipo" onchange="toggleInmobiliario()">
+                                    <option value="urbano">Terreno / Solar (Planta Urbana)</option>
+                                    <option value="quinta">Quinta / Parcela (Zona Rural/Suburbana)</option>
+                                </select>
+                            </div>
+
+                            <div id="inmoOpcionesUrbano" class="p-3 bg-light border rounded mb-3">
+                                <div class="mb-2">
+                                    <label class="form-label">Superficie (Mts²):</label>
+                                    <select class="form-select" id="inmoSuperficie">
+                                        <option value="hasta1000">Hasta 1.000 Mts²</option>
+                                        <option value="mas1000">De 1.000 Mts² en adelante</option>
+                                    </select>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label">Ubicación (Calles):</label>
+                                    <select class="form-select" id="inmoAsfalto">
+                                        <option value="tierra">Calles de Tierra</option>
+                                        <option value="asfalto">Ubicado sobre Asfalto</option>
+                                    </select>
+                                </div>
+                                <div class="form-check mt-3 text-danger">
+                                    <input class="form-check-input" type="checkbox" id="inmoBaldio">
+                                    <label class="form-check-label fw-bold" for="inmoBaldio">Es Lote Baldío (Aplica Art. 5: +150% recargo)</label>
+                                </div>
+                            </div>
+
+                            <div id="inmoOpcionesQuinta" class="p-3 bg-light border rounded mb-3 d-none">
+                                <label class="form-label">Tamaño en Hectáreas (Has.):</label>
+                                <select class="form-select" id="inmoHas">
+                                    <option value="20000">Hasta 5 Has.</option>
+                                    <option value="25000">Más de 5 y hasta 10 Has.</option>
+                                    <option value="30000">Más de 10 y hasta 15 Has.</option>
+                                    <option value="35000">Más de 15 y hasta 20 Has.</option>
+                                    <option value="40000">Más de 20 y hasta 25 Has.</option>
+                                    <option value="45000">Más de 25 y hasta 30 Has.</option>
+                                    <option value="50000">Más de 30 y hasta 35 Has.</option>
+                                    <option value="55000">Más de 35 y hasta 40 Has.</option>
+                                    <option value="60000">Más de 40 y hasta 45 Has.</option>
+                                    <option value="65000">Más de 45 y hasta 50 Has.</option>
+                                    <option value="70000">Más de 50 Has.</option>
+                                </select>
+                            </div>
+
+                            <div class="form-check mb-3 p-3 bg-light border rounded">
+                                <input class="form-check-input ms-1" type="checkbox" id="inmoAbl" checked>
+                                <label class="form-check-label ms-2 fw-bold text-success" for="inmoAbl">Incluir Tasas Municipales y Servicios (ABL)</label>
+                                <div class="mt-1 ms-2" style="font-size:0.85rem">Alumbrado, Barrido, Limpieza y Riego (Art. 74): $ 12.000 / Año</div>
+                            </div>
+
+                            <div class="p-3 border rounded">
+                                <h6 class="fw-bold border-bottom pb-1">Periodo a Liquidar</h6>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <label class="form-label" style="font-size:0.8rem">Debe desde el Año:</label>
+                                        <input type="number" class="form-control form-control-sm border-danger" id="inmoDeudaDesde" value="2024">
+                                        <small class="text-danger" style="font-size:0.7rem">Máx 5 años</small>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label" style="font-size:0.8rem">Mes / Año Actual:</label>
+                                        <div class="input-group input-group-sm">
+                                            <input type="number" class="form-control" id="inmoMesPago">
+                                            <input type="number" class="form-control" id="inmoAnioPago">
+                                        </div>
+                                    </div>
+                                    <div class="col-12 mt-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="inmoIncluirActual" checked>
+                                            <label class="form-check-label" style="font-size:0.85rem">Incluir recibo Año Actual</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-check mt-3 mb-3">
+                                <input class="form-check-input" type="checkbox" id="inmoOficina" checked>
+                                <label class="form-check-label fw-bold" for="inmoOficina">Derecho Oficina (Art. 23 inc. G) - $ 4.000 x Recibo</label>
+                            </div>
+
+                            <button class="btn-calcular" onclick="calcInmobiliario()">Liquidar Inmobiliario</button>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card card-custom result-card p-4 h-100 d-flex flex-column">
+                            <h3 class="mb-3 text-center border-bottom pb-2">Recibo - Inmobiliario</h3>
+                            <div id="inmoTicketsContainer" style="overflow-y:auto; flex-grow:1;"></div>
+                            <div class="mt-3 pt-3 text-center border-top">
+                                <span class="d-block mb-1 fs-5">TOTAL INMOBILIARIO</span>
+                                <div class="total-amount text-warning" id="inmoTotalGeneral">$ 0.00</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================== MÓDULO PATENTES ============================== -->
+            <div class="tab-pane fade" id="patentes" role="tabpanel">
+                <div class="row">
+                    <div class="col-lg-6 mb-4">
+                        <div class="card card-custom p-4 h-100">
+                            <h5 class="section-title">Trámite de Automotores</h5>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Tipo de Trámite:</label>
+                                <select class="form-select" id="patTramite" onchange="togglePatentes()">
+                                    <option value="cobro">Cobro Normal (Usados radicados acá)</option>
+                                    <option value="alta_usado" selected>Alta / Inscripción (Usado que viene de otro municipio)</option>
+                                    <option value="baja">Baja Definitiva y Libre Deuda</option>
+                                </select>
+                            </div>
+
+                            <div id="patDatosVehiculo">
+                                <div class="mb-2">
+                                    <label class="form-label">Tipo de Vehículo</label>
+                                    <select class="form-select" id="patTipo" onchange="loadCategoriasPat()">
+                                        <option value="" selected disabled>Seleccione...</option>
+                                        <option value="automovil">Automóvil</option>
+                                        <option value="motocicleta">Motocicleta / Ciclomotor</option>
+                                        <option value="camioneta" selected>Camioneta / Camión</option>
+                                    </select>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-6">
+                                        <label class="form-label">Año de Fabricación</label>
+                                        <input type="number" class="form-control fw-bold text-primary" id="patAnio" oninput="checkAnioPat()" value="2019">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label">Mes / Año Actual</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="patMesPago" value="9">
+                                            <input type="number" class="form-control" id="patAnioPago" value="2026" oninput="checkAnioPat()">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mb-3" id="divPatCat">
+                                    <label class="form-label">Categoría</label>
+                                    <select class="form-select" id="patCat">
+                                        <!-- Opciones cargadas dinámicamente -->
+                                    </select>
+                                </div>
+                                <div class="mb-3 d-none" id="divPatManual">
+                                    <label class="form-label text-primary">Monto Base Manual ($)</label>
+                                    <input type="number" class="form-control border-primary" id="patBaseManual">
+                                </div>
+                            </div>
+
+                            <!-- MÓDULO AUTOMÁTICO 0KM -->
+                            <div id="div0KM" class="info-box bg-warning text-dark d-none">
+                                <h5 class="fw-bold mb-2">✨ Vehículo 0KM Detectado (Art. 63 y 64)</h5>
+                                <p class="small mb-2">El sistema detectó que el auto es del mismo año que el actual. Se cobrará la patente proporcional al mes de compra + el 10% de inscripción.</p>
+                                <label class="fw-bold">Mes de Factura / Compra:</label>
+                                <select class="form-select mt-1" id="patMesCompra0km">
+                                    <option value="1">Enero a Marzo (Paga 100%)</option>
+                                    <option value="4">Abril a Junio (Paga 75%)</option>
+                                    <option value="7">Julio a Agosto (Paga 50%)</option>
+                                    <option value="9">Septiembre a Octubre (Paga 40%)</option>
+                                    <option value="11">Noviembre a 20 de Diciembre (Paga 20%)</option>
+                                    <option value="12">21 al 31 de Diciembre (Sin Cargo de Patente)</option>
+                                </select>
+                            </div>
+
+                            <!-- Opciones Cobro Normal -->
+                            <div id="patOpcionesCobro" class="d-none">
+                                <div class="btn-solo-actual mb-3" id="btnSoloActual" onclick="toggleSoloActual()">
+                                    <div class="form-check d-flex align-items-center">
+                                        <input class="form-check-input fs-4 me-3" type="checkbox" id="patSoloActual" onclick="event.stopPropagation(); toggleSoloActual(this.checked);">
+                                        <label class="form-check-label fw-bold fs-5 text-success mb-0" for="patSoloActual" style="cursor:pointer;">
+                                            SOLO PAGA ESTE AÑO <br><small class="text-dark fw-normal">(Ya pagó 2025 y anteriores)</small>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div id="divDeudaAtrasada" class="info-box">
+                                    <label class="form-label fw-bold">Debe desde el Año:</label>
+                                    <input type="number" class="form-control border-danger" id="patDeudaDesde" value="2022">
+                                    <small class="text-danger fw-bold">Máximo 5 años (Prescripción legal).</small>
+                                </div>
+                            </div>
+
+                            <!-- Opciones Alta Usado de Otro Municipio -->
+                            <div id="patOpcionesAltaUsado" class="info-box bg-info bg-opacity-10 border-info">
+                                <h6 class="fw-bold text-info border-bottom border-info pb-1 mb-2">Vehículo de otro Municipio</h6>
+                                <p class="small mb-2"><strong>Lógica aplicada:</strong> Cobro de una (1) base de patente + mora calculada combinando 5 años de prescripción (60 meses) + los meses del año actual.</p>
+                                
+                                <div class="mb-2">
+                                    <label class="form-label fw-bold">Fecha del último pago (según Libre Deuda):</label>
+                                    <div class="input-group mb-1">
+                                        <span class="input-group-text bg-info text-dark">Mes</span>
+                                        <input type="number" class="form-control border-info" id="patMesUltimoPagoOtro" min="1" max="12" value="1" oninput="actualizarMesesMora()">
+                                        <span class="input-group-text bg-info text-dark">Año</span>
+                                        <input type="number" class="form-control border-info" id="patAnioUltimoPagoOtro" value="2021" oninput="actualizarMesesMora()">
+                                    </div>
+                                </div>
+                                
+                                <!-- CAMPO MANUAL DE MESES DE MORA -->
+                                <div class="mb-2">
+                                    <label class="form-label fw-bold text-danger">Total Meses de Mora:</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control border-danger fw-bold" id="patMesesMoraManual">
+                                        <button class="btn btn-outline-danger" type="button" onclick="actualizarMesesMora()">Auto-Calcular</button>
+                                    </div>
+                                    <small class="text-muted">Podés modificar los meses a mano si el cálculo automático no coincide.</small>
+                                </div>
+                                
+                                <div class="form-check mt-3 pt-2 border-top border-info">
+                                    <input class="form-check-input" type="checkbox" id="patBajaSimultanea" checked>
+                                    <label class="form-check-label fw-bold text-danger" for="patBajaSimultanea">
+                                        Incluir trámite de Baja y Libre Deuda simultáneo (+ $ 11.000)
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- Opciones Baja -->
+                            <div id="patOpcionesBaja" class="info-box d-none">
+                                <strong>Art 61 y 23:</strong> Certificado Libre Gravamen ($6.000) + Derecho Oficina de Baja ($5.000) = $11.000.
+                            </div>
+
+                            <button class="btn-calcular" onclick="calcPatentes()">Generar Liquidación</button>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-6">
+                        <div class="card card-custom result-card p-4 h-100 d-flex flex-column" id="resPatentes">
+                            <h3 class="mb-3 text-center border-bottom pb-2">Recibos - Automotor</h3>
+                            <div id="patTicketsContainer" style="overflow-y:auto; flex-grow:1;"></div>
+                            <div class="mt-3 pt-3 text-center border-top">
+                                <span class="d-block mb-1 fs-5">TOTAL A PAGAR</span>
+                                <div class="total-amount text-warning" id="patTotalGeneral">$ 0.00</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================== MÓDULO COMERCIO ============================== -->
+            <div class="tab-pane fade" id="comercio" role="tabpanel">
+                <div class="row">
+                    <div class="col-lg-6 mb-4">
+                        <div class="card card-custom p-4 h-100">
+                            <h5 class="section-title">Comercio e Industria</h5>
+                            <div class="mb-3">
+                                <label class="form-label">Tipo de Liquidación:</label>
+                                <select class="form-select" id="comTramite" onchange="toggleComercio()">
+                                    <option value="anual">Cobro Anual (Derechos de Comercio Art. 27)</option>
+                                    <option value="alta">Habilitación Inicial / Apertura (Art. 26)</option>
+                                </select>
+                            </div>
+                            <div id="comOpcionesAnual">
+                                <div class="mb-3">
+                                    <label class="form-label">Rubro Comercial</label>
+                                    <select class="form-select" id="comRubro"></select>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-6">
+                                        <label class="form-label">Cuotas a Pagar (1 a 6)</label>
+                                        <input type="number" class="form-control" id="comCuotas" value="6" min="1" max="6">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label">Mes / Año Actual</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="comMesPago">
+                                            <input type="number" class="form-control" id="comAnioPago">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="comLibretaRenovacion">
+                                    <label class="form-check-label">Renovación Libreta Sanidad ($10.000)</label>
+                                </div>
+                            </div>
+                            <div id="comOpcionesAlta" class="d-none info-box">
+                                <div class="mb-2">
+                                    <label class="form-label">Categoría Habilitación (Art. 26)</label>
+                                    <select class="form-select" id="comCatAlta">
+                                        <option value="25000">1ra Categoría ($ 25.000)</option>
+                                        <option value="15000">2da Categoría ($ 15.000)</option>
+                                    </select>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="comLibretaNueva" checked>
+                                    <label class="form-check-label">Libreta Sanidad Inicial ($20.000)</label>
+                                </div>
+                            </div>
+                            <button class="btn-calcular" onclick="calcComercio()">Calcular Comercio</button>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card card-custom result-card p-4 h-100 d-flex flex-column">
+                            <h3 class="mb-3 text-center border-bottom pb-2">Liquidación - Comercio</h3>
+                            <div id="comTicketsContainer" style="overflow-y:auto; flex-grow:1;"></div>
+                            <div class="mt-3 pt-3 text-center border-top">
+                                <span class="d-block mb-1 fs-5">TOTAL COMERCIO</span>
+                                <div class="total-amount text-warning" id="comTotalGeneral">$ 0.00</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================== MÓDULO CEMENTERIO ============================== -->
+            <div class="tab-pane fade" id="cementerio" role="tabpanel">
+                <div class="row">
+                    <div class="col-lg-6 mb-4">
+                        <div class="card card-custom p-4 h-100">
+                            <h5 class="section-title">Cementerio y Servicios</h5>
+                            
+                            <div class="form-check mb-3 p-3 bg-light border rounded">
+                                <input class="form-check-input ms-1" type="checkbox" id="cemLimpieza" checked>
+                                <label class="form-check-label ms-2 fw-bold" for="cemLimpieza">Limpieza Anual (Art. 24) - $ 5.000</label>
+                                <div class="mt-2 row">
+                                    <div class="col-6">
+                                        <label class="form-label" style="font-size:0.8rem">Debe desde el Año:</label>
+                                        <input type="number" class="form-control form-control-sm border-danger" id="cemDeudaDesde" value="2024">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label" style="font-size:0.8rem">Mes / Año Actual:</label>
+                                        <div class="input-group input-group-sm">
+                                            <input type="number" class="form-control" id="cemMesPago">
+                                            <input type="number" class="form-control" id="cemAnioPago">
+                                        </div>
+                                    </div>
+                                    <div class="col-12 mt-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="cemIncluirActual" checked>
+                                            <label class="form-check-label" style="font-size:0.85rem">Incluir recibo Año Actual (Vence 30 Abril)</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-check mb-3 p-3 bg-light border rounded">
+                                <input class="form-check-input ms-1" type="checkbox" id="cemVentaNicho">
+                                <label class="form-check-label ms-2 fw-bold" for="cemVentaNicho">Venta de Nicho / Parcela (Art. 25)</label>
+                                <div class="mt-1 ms-2" style="font-size:0.85rem">Precio fijo: $ 45.000,00</div>
+                            </div>
+
+                            <div class="form-check mb-3 p-3 bg-light border rounded">
+                                <input class="form-check-input ms-1" type="checkbox" id="cemOficina" checked>
+                                <label class="form-check-label ms-2 fw-bold" for="cemOficina">Cobrar Derechos de Oficina</label>
+                                <div class="mt-1 ms-2" style="font-size:0.85rem">Se sumarán $ 4.000 por cada recibo (Art. 23 inc. H)</div>
+                            </div>
+
+                            <button class="btn-calcular" onclick="calcCementerio()">Liquidar Cementerio</button>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card card-custom result-card p-4 h-100 d-flex flex-column">
+                            <h3 class="mb-3 text-center border-bottom pb-2">Recibo - Cementerio</h3>
+                            <div id="cemTicketsContainer" style="overflow-y:auto; flex-grow:1;"></div>
+                            <div class="mt-3 pt-3 text-center border-top">
+                                <span class="d-block mb-1 fs-5">TOTAL CEMENTERIO</span>
+                                <div class="total-amount text-warning" id="cemTotalGeneral">$ 0.00</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- SCRIPT CENTRAL -->
     <script>
-        const tarifario = {"automovil": {"categorias": ["DESDE 850 KG", "DE 851 A 1000", "DE 1001 A 1150", "DE 1151 A 1300", "DE 1301 A 1500", "DE 1501 EN ADELANTE"], "datos": {"2026": [80500.0, 82500.0, 84000.0, 86000.0, 88000.0, 90000.0], "2025": [72000.0, 79800.0, 82400.0, 84000.0, 84200.0, 86000.0], "2024": [65400.0, 80000.0, 80700.0, 71000.0, 81300.0, 84300.0], "2023": [62000.0, 70100.0, 78600.0, 78900.0, 79100.0, 81200.0], "2022": [55000.0, 65900.0, 74000.0, 73900.0, 75100.0, 78900.0], "2021": [45300.0, 53000.0, 71500.0, 72000.0, 72900.0, 75600.0], "2020": [40900.0, 70100.0, 68300.0, 51400.0, 71100.0, 73400.0], "2019": [38900.0, 66000.0, 48900.0, 58500.0, 66300.0, 70300.0], "2018": [36000.0, 62000.0, 58000.0, 48600.0, 64000.0, 69000.0], "2017": [34000.0, 48000.0, 57600.0, 58000.0, 60000.0, 65900.0], "2016": [32000.0, 42900.0, 56000.0, 55100.0, 58000.0, 60300.0], "2015": [30100.0, 41000.0, 55900.0, 54000.0, 57000.0, 59800.0], "2014": [28700.0, 53000.0, 40500.0, 52100.0, 55300.0, 58000.0], "2013": [26400.0, 40100.0, 50300.0, 51400.0, 53000.0, 57100.0], "2012": [23900.0, 50600.0, 48700.0, 40000.0, 52800.0, 54000.0], "2011": [20700.0, 39000.0, 45600.0, 46400.0, 48600.0, 49700.0], "2010": [19700.0, 42700.0, 38700.0, 41500.0, 44900.0, 48300.0], "2009": [18000.0, 40000.0, 35400.0, 39400.0, 32500.0, 45900.0], "2008": [17000.0, 39600.0, 36500.0, 30400.0, 42300.0, 43100.0], "2007": [15600.0, 30000.0, 31000.0, 29700.0, 40000.0, 40300.0], "2006": [14300.0, 30600.0, 27500.0, 28600.0, 31200.0, 39600.0], "2005": [12000.0, 28900.0, 26400.0, 24300.0, 30400.0, 37500.0], "2004": [11000.0, 20900.0, 23700.0, 26400.0, 29700.0, 35600.0], "2003": [10000.0, 19800.0, 21900.0, 23000.0, 24900.0, 34100.0], "2002": [9800.0, 17500.0, 19300.0, 20000.0, 22300.0, 33200.0], "2001": [9100.0, 15900.0, 17300.0, 18900.0, 20400.0, 31400.0], "2000": [8400.0, 13400.0, 15400.0, 17000.0, 19600.0, 30600.0], "1999": [7300.0, 12700.0, 14100.0, 16900.0, 17600.0, 29400.0], "1998": [7100.0, 12000.0, 13500.0, 15400.0, 17000.0, 28000.0]}}, "motocicleta": {"categorias": ["DESDE 50 A 150 CC", "DE 151 A 300 CC", "DE 301 A 500 CC", "DE 501 A 750CC", "DE 750 CC EN ADELANTE"], "datos": {"2026": [35300.0, 40050.0, 45600.0, 50400.0, 55900.0], "2025": [30820.0, 35000.0, 42300.0, 48800.0, 53600.0], "2024": [28600.0, 32000.0, 41200.0, 46300.0, 51700.0], "2023": [24020.0, 30000.0, 40100.0, 45800.0, 50200.0], "2022": [20580.0, 28500.0, 39800.0, 44700.0, 49600.0], "2021": [16540.0, 28000.0, 37500.0, 44000.0, 48700.0], "2020": [14600.0, 27800.0, 36000.0, 43600.0, 48000.0], "2019": [12400.0, 27100.0, 34500.0, 42100.0, 47100.0], "2018": [10600.0, 25210.0, 32600.0, 41300.0, 46700.0], "2017": [10000.0, 23600.0, 30500.0, 40200.0, 46000.0], "2016": [9640.0, 21300.0, 29600.0, 39600.0, 45100.0], "2015": [9400.0, 17600.0, 27800.0, 37500.0, 44300.0], "2014": [9100.0, 15600.0, 26000.0, 36500.0, 42900.0], "2013": [8970.0, 14000.0, 24000.0, 34500.0, 41700.0], "2012": [8880.0, 12300.0, 23000.0, 33100.0, 40900.0], "2011": [8700.0, 11300.0, 21500.0, 31200.0, 39800.0], "2010": [8500.0, 10800.0, 20200.0, 30600.0, 39000.0], "2009": [8420.0, 10100.0, 19800.0, 29800.0, 38100.0], "2008": [8260.0, 10000.0, 17000.0, 27100.0, 37400.0], "2007": [8170.0, 9800.0, 16000.0, 25300.0, 36000.0], "2006": [8100.0, 9600.0, 14800.0, 23600.0, 35200.0], "2005": [8050.0, 9300.0, 13700.0, 21000.0, 34100.0], "2004": [8010.0, 9000.0, 12400.0, 19500.0, 32400.0], "2003": [7800.0, 8900.0, 11900.0, 18500.0, 31900.0], "2002": [7500.0, 8700.0, 11400.0, 17500.0, 30300.0], "2001": [7200.0, 8500.0, 11000.0, 16300.0, 28700.0], "2000": [7100.0, 8100.0, 10700.0, 15400.0, 26100.0]}}, "camioneta": {"categorias": ["DESDE 1500 A 2250 KGS", "DE 2251 A 3500", "DE 3501 A 4500 KGS", "DE 4501A 7000 KGS", "DE 7001 A 10000 KGS", "DE 10001 A 13000 KGS", "DE 13001 A 16000 KGS", "DE 16001 A 20000 KGS", "DE 20001 EN ADELANTE"], "datos": {"2026": [80000.0, 85000.0, 88000.0, 90000.0, 92000.0, 98000.0, 100100.0, 105200.0, 120000.0], "2025": [75600.0, 79600.0, 84500.0, 87500.0, 90100.0, 96300.0, 98600.0, 102300.0, 118000.0], "2024": [60540.0, 77800.0, 80300.0, 84500.0, 86000.0, 92300.0, 96000.0, 101200.0, 117000.0], "2023": [52400.0, 76300.0, 78200.0, 81900.0, 84200.0, 91000.0, 94500.0, 99600.0, 115300.0], "2022": [49600.0, 72500.0, 76500.0, 78600.0, 81000.0, 89600.0, 93600.0, 97800.0, 112400.0], "2021": [45300.0, 70600.0, 73600.0, 76800.0, 79600.0, 86300.0, 91300.0, 96300.0, 110300.0], "2020": [42100.0, 65200.0, 70900.0, 74900.0, 78300.0, 84200.0, 90200.0, 94500.0, 108300.0], "2019": [40100.0, 63500.0, 68100.0, 72300.0, 75400.0, 81200.0, 89000.0, 93600.0, 106200.0], "2018": [38600.0, 60900.0, 67400.0, 69300.0, 74600.0, 79600.0, 87500.0, 91000.0, 104700.0], "2017": [35400.0, 58400.0, 65900.0, 67800.0, 72300.0, 77400.0, 84500.0, 90800.0, 102300.0], "2016": [33100.0, 56700.0, 64300.0, 66900.0, 71500.0, 75200.0, 82600.0, 90100.0, 100400.0], "2015": [31640.0, 53600.0, 63700.0, 65900.0, 69400.0, 73000.0, 81300.0, 89600.0, 99600.0], "2014": [29500.0, 50100.0, 62500.0, 65000.0, 68300.0, 70200.0, 78600.0, 88600.0, 98700.0], "2013": [28700.0, 48900.0, 61300.0, 64900.0, 66900.0, 68900.0, 76200.0, 86900.0, 96300.0], "2012": [26900.0, 45700.0, 58700.0, 63400.0, 64500.0, 67500.0, 74500.0, 84500.0, 94500.0], "2011": [24800.0, 43600.0, 55400.0, 63000.0, 62800.0, 65200.0, 72500.0, 83600.0, 93600.0], "2010": [22700.0, 47000.0, 53600.0, 62900.0, 60300.0, 63900.0, 70100.0, 82100.0, 92500.0], "2009": [20100.0, 42600.0, 51400.0, 61800.0, 58300.0, 61200.0, 68900.0, 81300.0, 91400.0], "2008": [19300.0, 39600.0, 49630.0, 60300.0, 54000.0, 59800.0, 67400.0, 79500.0, 90600.0], "2007": [19100.0, 34500.0, 47500.0, 59800.0, 51300.0, 57800.0, 65000.0, 76300.0, 89700.0], "2006": [18500.0, 31200.0, 45200.0, 59200.0, 48600.0, 54900.0, 63400.0, 74500.0, 88500.0], "2005": [18100.0, 29600.0, 43600.0, 58100.0, 46900.0, 52300.0, 61000.0, 73200.0, 87400.0], "2004": [17800.0, 28300.0, 41000.0, 57300.0, 44700.0, 50300.0, 58600.0, 71000.0, 86000.0], "2003": [17200.0, 26300.0, 38700.0, 55100.0, 42300.0, 46000.0, 57000.0, 68500.0, 84500.0], "2002": [16400.0, 24500.0, 35600.0, 54000.0, 40600.0, 42300.0, 55400.0, 64500.0, 80200.0], "2001": [16200.0, 22600.0, 33400.0, 53400.0, 38000.0, 40900.0, 53000.0, 63200.0, 79600.0], "2000": [16000.0, 21490.0, 31900.0, 51600.0, 35600.0, 38600.0, 51000.0, 60700.0, 77100.0], "1999": [15900.0, 20360.0, 29400.0, 48300.0, 32500.0, 35000.0, 48300.0, 59100.0, 72300.0], "1998": [15700.0, 20100.0, 27000.0, 45300.0, 30000.0, 31000.0, 45300.0, 58400.0, 70300.0]}}};
+        const fmt = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' });
 
-        const estadoPrimeraVez = document.getElementById('estadoPrimeraVez');
-        const estadoInscripto = document.getElementById('estadoInscripto');
+        function changeBgColor() {
+            const color = document.getElementById('bgColorPicker').value;
+            document.body.style.backgroundColor = color;
+        }
 
-        const tipoSelect = document.getElementById('tipoVehiculo');
-        const anioAutoInput = document.getElementById('anioAuto');
-        const catSelect = document.getElementById('categoria');
-        const divCategoria = document.getElementById('divCategoria');
-        const divMontoManual = document.getElementById('divMontoManual');
-        const montoBaseManualInput = document.getElementById('montoBaseManual');
-        
-        const anioDesdeInput = document.getElementById('anioDesde');
-        const mesActualInput = document.getElementById('mesActual');
-        const anioActualInput = document.getElementById('anioActual');
-        const derechoOficinaInput = document.getElementById('derechoOficina');
-        const cobraActualCheck = document.getElementById('cobraActual');
-        const bajaTramiteCheck = document.getElementById('bajaTramite');
-        
-        const form = document.getElementById('calcForm');
-
-        const formatter = new Intl.NumberFormat('es-AR', {
-            style: 'currency',
-            currency: 'ARS'
-        });
-
-        // Configurar fecha actual al cargar
+        // --- INICIALIZAR FECHAS AUTOMÁTICAS ---
         const today = new Date();
-        mesActualInput.value = today.getMonth() + 1;
-        anioActualInput.value = today.getFullYear();
+        const mesHoy = today.getMonth() + 1;
+        const anioHoy = today.getFullYear();
+        
+        // Inmobiliario
+        document.getElementById('inmoMesPago').value = mesHoy;
+        document.getElementById('inmoAnioPago').value = anioHoy;
+        // Patentes
+        document.getElementById('patMesPago').value = mesHoy;
+        document.getElementById('patAnioPago').value = anioHoy;
+        // Comercio
+        document.getElementById('comMesPago').value = mesHoy;
+        document.getElementById('comAnioPago').value = anioHoy;
+        // Cementerio
+        document.getElementById('cemMesPago').value = mesHoy;
+        document.getElementById('cemAnioPago').value = anioHoy;
 
-        // Control visual de Estado de Municipio
-        function toggleModos() {
-            if (estadoPrimeraVez.checked) {
-                document.getElementById('divPeriodoDeuda').classList.add('d-none');
-                document.getElementById('divCobraActual').classList.add('d-none');
+
+        // =====================================================
+        // LÓGICA INMOBILIARIO Y ABL
+        // =====================================================
+        function toggleInmobiliario() {
+            const tipo = document.getElementById('inmoTipo').value;
+            if(tipo === 'urbano') {
+                document.getElementById('inmoOpcionesUrbano').classList.remove('d-none');
+                document.getElementById('inmoOpcionesQuinta').classList.add('d-none');
             } else {
-                document.getElementById('divPeriodoDeuda').classList.remove('d-none');
-                document.getElementById('divCobraActual').classList.remove('d-none');
+                document.getElementById('inmoOpcionesUrbano').classList.add('d-none');
+                document.getElementById('inmoOpcionesQuinta').classList.remove('d-none');
             }
         }
-        estadoPrimeraVez.addEventListener('change', toggleModos);
-        estadoInscripto.addEventListener('change', toggleModos);
 
-        // Al cambiar tipo de vehículo
-        tipoSelect.addEventListener('change', function() {
-            const tipo = this.value;
-            if (tipo) {
-                anioAutoInput.disabled = false;
-                catSelect.innerHTML = '<option value="" selected disabled>Seleccione categoría...</option>';
-                tarifario[tipo].categorias.forEach((cat, index) => {
-                    catSelect.innerHTML += `<option value="${index}">${cat}</option>`;
-                });
-                verificarAnio();
+        function calcInmobiliario() {
+            const tipo = document.getElementById('inmoTipo').value;
+            const mesActual = parseInt(document.getElementById('inmoMesPago').value) || 1;
+            const anioActual = parseInt(document.getElementById('inmoAnioPago').value) || 2026;
+            let desde = parseInt(document.getElementById('inmoDeudaDesde').value) || anioActual;
+            const incluirActual = document.getElementById('inmoIncluirActual').checked;
+            const cobraOficina = document.getElementById('inmoOficina').checked;
+            const valorOficina = 4000;
+            const cobraAbl = document.getElementById('inmoAbl').checked;
+            const valorAbl = 12000;
+
+            const cont = document.getElementById('inmoTicketsContainer');
+            cont.innerHTML = '';
+            let granTotal = 0;
+
+            let baseInmo = 0;
+            if(tipo === 'urbano') {
+                const sup = document.getElementById('inmoSuperficie').value;
+                const asf = document.getElementById('inmoAsfalto').value;
+                if(sup === 'hasta1000' && asf === 'tierra') baseInmo = 6000;
+                else if(sup === 'mas1000' && asf === 'tierra') baseInmo = 7000;
+                else if(sup === 'hasta1000' && asf === 'asfalto') baseInmo = 8000;
+                else if(sup === 'mas1000' && asf === 'asfalto') baseInmo = 9000;
             } else {
-                anioAutoInput.disabled = true;
-                divCategoria.classList.add('d-none');
-                divMontoManual.classList.add('d-none');
+                baseInmo = parseFloat(document.getElementById('inmoHas').value);
             }
+
+            let recargoBaldioAnual = 0;
+            if(tipo === 'urbano' && document.getElementById('inmoBaldio').checked) {
+                recargoBaldioAnual = baseInmo * 1.5;
+                if(recargoBaldioAnual < 10000) recargoBaldioAnual = 10000;
+            }
+
+            const inmoTotalAnual = baseInmo + recargoBaldioAnual;
+
+            const limite = anioActual - 5;
+            if(desde < limite) {
+                alert(`Tope legal 5 años atrasados. Se ajusta deuda desde ${limite}.`);
+                desde = limite;
+                document.getElementById('inmoDeudaDesde').value = limite;
+            }
+
+            const anioHasta = anioActual - 1;
+
+            if(desde <= anioHasta) {
+                const cantAnios = (anioHasta - desde) + 1;
+                const moraMeses = cantAnios * 12;
+                
+                const deudaInmo = inmoTotalAnual * cantAnios;
+                const recargoMoraInmo = deudaInmo * (moraMeses/100);
+                
+                let deudaAbl = 0;
+                let recargoMoraAbl = 0;
+                
+                if(cobraAbl) {
+                    deudaAbl = valorAbl * cantAnios;
+                    recargoMoraAbl = deudaAbl * (moraMeses/100);
+                }
+
+                let totalR1 = deudaInmo + recargoMoraInmo + deudaAbl + recargoMoraAbl;
+                
+                let desgloseHTML = `<div class="d-flex justify-content-between text-muted" style="font-size:0.85rem"><span>Inmobiliario Base (${cantAnios} años):</span><span>${fmt.format(baseInmo * cantAnios)}</span></div>`;
+                if(recargoBaldioAnual > 0) desgloseHTML += `<div class="d-flex justify-content-between text-muted" style="font-size:0.85rem"><span>Baldío (Art. 5):</span><span>${fmt.format(recargoBaldioAnual * cantAnios)}</span></div>`;
+                
+                desgloseHTML += `<div class="d-flex justify-content-between text-danger mb-2" style="font-size:0.85rem"><span>Mora Inmobiliario (${moraMeses}%):</span><span>+ ${fmt.format(recargoMoraInmo)}</span></div>`;
+                
+                if(cobraAbl) {
+                    desgloseHTML += `<div class="d-flex justify-content-between text-muted" style="font-size:0.85rem"><span>Tasas ABL (${cantAnios} años):</span><span>${fmt.format(deudaAbl)}</span></div>`;
+                    desgloseHTML += `<div class="d-flex justify-content-between text-danger mb-2" style="font-size:0.85rem"><span>Mora ABL (${moraMeses}%):</span><span>+ ${fmt.format(recargoMoraAbl)}</span></div>`;
+                }
+                
+                let htmlOficina1 = '';
+                if(cobraOficina) {
+                    totalR1 += valorOficina;
+                    htmlOficina1 = `<div class="d-flex justify-content-between text-primary mt-1 border-top pt-1"><span>Derecho de Oficina:</span><span>+ ${fmt.format(valorOficina)}</span></div>`;
+                }
+                
+                granTotal += totalR1;
+
+                cont.innerHTML += `
+                    <div class="ticket">
+                        <div class="ticket-title">Recibo 1: Años Atrasados (${desde} al ${anioHasta})</div>
+                        ${desgloseHTML}
+                        ${htmlOficina1}
+                        <div class="d-flex justify-content-between mt-2 pt-2 border-top fw-bold text-success fs-5"><span>Total Recibo 1:</span><span>${fmt.format(totalR1)}</span></div>
+                    </div>
+                `;
+            }
+
+            if(incluirActual) {
+                const recargoMoraInmoActual = inmoTotalAnual * (mesActual/100);
+                let recargoMoraAblActual = 0;
+                let deudaAblActual = 0;
+
+                if (cobraAbl) {
+                    deudaAblActual = valorAbl;
+                    recargoMoraAblActual = valorAbl * (mesActual/100);
+                }
+
+                let totalR2 = inmoTotalAnual + recargoMoraInmoActual + deudaAblActual + recargoMoraAblActual;
+                
+                let desgloseHTML = `<div class="d-flex justify-content-between text-muted" style="font-size:0.85rem"><span>Inmobiliario Base:</span><span>${fmt.format(baseInmo)}</span></div>`;
+                if(recargoBaldioAnual > 0) desgloseHTML += `<div class="d-flex justify-content-between text-muted" style="font-size:0.85rem"><span>Baldío (Art. 5):</span><span>${fmt.format(recargoBaldioAnual)}</span></div>`;
+                
+                desgloseHTML += `<div class="d-flex justify-content-between text-danger mb-2" style="font-size:0.85rem"><span>Mora Inmobiliario (${mesActual}%):</span><span>+ ${fmt.format(recargoMoraInmoActual)}</span></div>`;
+
+                if(cobraAbl) {
+                    desgloseHTML += `<div class="d-flex justify-content-between text-muted" style="font-size:0.85rem"><span>Tasas ABL:</span><span>${fmt.format(deudaAblActual)}</span></div>`;
+                    desgloseHTML += `<div class="d-flex justify-content-between text-danger mb-2" style="font-size:0.85rem"><span>Mora ABL (${mesActual}%):</span><span>+ ${fmt.format(recargoMoraAblActual)}</span></div>`;
+                }
+
+                let htmlOficina2 = '';
+                if(cobraOficina) {
+                    totalR2 += valorOficina;
+                    htmlOficina2 = `<div class="d-flex justify-content-between text-primary mt-1 border-top pt-1"><span>Derecho de Oficina:</span><span>+ ${fmt.format(valorOficina)}</span></div>`;
+                }
+
+                granTotal += totalR2;
+
+                cont.innerHTML += `
+                    <div class="ticket">
+                        <div class="ticket-title">Recibo 2: Año Actual (${anioActual})</div>
+                        ${desgloseHTML}
+                        ${htmlOficina2}
+                        <div class="d-flex justify-content-between mt-2 pt-2 border-top fw-bold text-success fs-5"><span>Total Recibo 2:</span><span>${fmt.format(totalR2)}</span></div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('inmoTotalGeneral').innerText = fmt.format(granTotal);
+        }
+
+        // =====================================================
+        // BD Y LÓGICA DE PATENTES, COMERCIO Y CEMENTERIO
+        // =====================================================
+
+        // --- BD PATENTES ---
+        const bdPat = {"automovil": {"categorias": ["DESDE 850 KG", "DE 851 A 1000", "DE 1001 A 1150", "DE 1151 A 1300", "DE 1301 A 1500", "DE 1501 EN ADELANTE"], "datos": {"2026": [80500.0, 82500.0, 84000.0, 86000.0, 88000.0, 90000.0], "2025": [72000.0, 79800.0, 82400.0, 84000.0, 84200.0, 86000.0], "2024": [65400.0, 80000.0, 80700.0, 71000.0, 81300.0, 84300.0], "2023": [62000.0, 70100.0, 78600.0, 78900.0, 79100.0, 81200.0], "2022": [55000.0, 65900.0, 74000.0, 73900.0, 75100.0, 78900.0], "2021": [45300.0, 53000.0, 71500.0, 72000.0, 72900.0, 75600.0], "2020": [40900.0, 70100.0, 68300.0, 51400.0, 71100.0, 73400.0], "2019": [38900.0, 66000.0, 48900.0, 58500.0, 66300.0, 70300.0], "2018": [36000.0, 62000.0, 58000.0, 48600.0, 64000.0, 69000.0], "2017": [34000.0, 48000.0, 57600.0, 58000.0, 60000.0, 65900.0], "2016": [32000.0, 42900.0, 56000.0, 55100.0, 58000.0, 60300.0], "2015": [30100.0, 41000.0, 55900.0, 54000.0, 57000.0, 59800.0], "2014": [28700.0, 53000.0, 40500.0, 52100.0, 55300.0, 58000.0], "2013": [26400.0, 40100.0, 50300.0, 51400.0, 53000.0, 57100.0], "2012": [23900.0, 50600.0, 48700.0, 40000.0, 52800.0, 54000.0], "2011": [20700.0, 39000.0, 45600.0, 46400.0, 48600.0, 49700.0], "2010": [19700.0, 42700.0, 38700.0, 41500.0, 44900.0, 48300.0], "2009": [18000.0, 40000.0, 35400.0, 39400.0, 32500.0, 45900.0], "2008": [17000.0, 39600.0, 36500.0, 30400.0, 42300.0, 43100.0], "2007": [15600.0, 30000.0, 31000.0, 29700.0, 40000.0, 40300.0], "2006": [14300.0, 30600.0, 27500.0, 28600.0, 31200.0, 39600.0], "2005": [12000.0, 28900.0, 26400.0, 24300.0, 30400.0, 37500.0], "2004": [11000.0, 20900.0, 23700.0, 26400.0, 29700.0, 35600.0], "2003": [10000.0, 19800.0, 21900.0, 23000.0, 24900.0, 34100.0], "2002": [9800.0, 17500.0, 19300.0, 20000.0, 22300.0, 33200.0], "2001": [9100.0, 15900.0, 17300.0, 18900.0, 20400.0, 31400.0], "2000": [8400.0, 13400.0, 15400.0, 17000.0, 19600.0, 30600.0], "1999": [7300.0, 12700.0, 14100.0, 16900.0, 17600.0, 29400.0], "1998": [7100.0, 12000.0, 13500.0, 15400.0, 17000.0, 28000.0]}}, "motocicleta": {"categorias": ["DESDE 50 A 150 CC", "DE 151 A 300 CC", "DE 301 A 500 CC", "DE 501 A 750CC", "DE 750 CC EN ADELANTE"], "datos": {"2026": [35300.0, 40050.0, 45600.0, 50400.0, 55900.0], "2025": [30820.0, 35000.0, 42300.0, 48800.0, 53600.0], "2024": [28600.0, 32000.0, 41200.0, 46300.0, 51700.0], "2023": [24020.0, 30000.0, 40100.0, 45800.0, 50200.0], "2022": [20580.0, 28500.0, 39800.0, 44700.0, 49600.0], "2021": [16540.0, 28000.0, 37500.0, 44000.0, 48700.0], "2020": [14600.0, 27800.0, 36000.0, 43600.0, 48000.0], "2019": [12400.0, 27100.0, 34500.0, 42100.0, 47100.0], "2018": [10600.0, 25210.0, 32600.0, 41300.0, 46700.0], "2017": [10000.0, 23600.0, 30500.0, 40200.0, 46000.0], "2016": [9640.0, 21300.0, 29600.0, 39600.0, 45100.0], "2015": [9400.0, 17600.0, 27800.0, 37500.0, 44300.0], "2014": [9100.0, 15600.0, 26000.0, 36500.0, 42900.0], "2013": [8970.0, 14000.0, 24000.0, 34500.0, 41700.0], "2012": [8880.0, 12300.0, 23000.0, 33100.0, 40900.0], "2011": [8700.0, 11300.0, 21500.0, 31200.0, 39800.0], "2010": [8500.0, 10800.0, 20200.0, 30600.0, 39000.0], "2009": [8420.0, 10100.0, 19800.0, 29800.0, 38100.0], "2008": [8260.0, 10000.0, 17000.0, 27100.0, 37400.0], "2007": [8170.0, 9800.0, 16000.0, 25300.0, 36000.0], "2006": [8100.0, 9600.0, 14800.0, 23600.0, 35200.0], "2005": [8050.0, 9300.0, 13700.0, 21000.0, 34100.0], "2004": [8010.0, 9000.0, 12400.0, 19500.0, 32400.0], "2003": [7800.0, 8900.0, 11900.0, 18500.0, 31900.0], "2002": [7500.0, 8700.0, 11400.0, 17500.0, 30300.0], "2001": [7200.0, 8500.0, 11000.0, 16300.0, 28700.0], "2000": [7100.0, 8100.0, 10700.0, 15400.0, 26100.0]}}, "camioneta": {"categorias": ["DESDE 1500 A 2250 KGS", "DE 2251 A 3500", "DE 3501 A 4500 KGS", "DE 4501A 7000 KGS", "DE 7001 A 10000 KGS", "DE 10001 A 13000 KGS", "DE 13001 A 16000 KGS", "DE 16001 A 20000 KGS", "DE 20001 EN ADELANTE"], "datos": {"2026": [80000.0, 85000.0, 88000.0, 90000.0, 92000.0, 98000.0, 100100.0, 105200.0, 120000.0], "2025": [75600.0, 79600.0, 84500.0, 87500.0, 90100.0, 96300.0, 98600.0, 102300.0, 118000.0], "2024": [60540.0, 77800.0, 80300.0, 84500.0, 86000.0, 92300.0, 96000.0, 101200.0, 117000.0], "2023": [52400.0, 76300.0, 78200.0, 81900.0, 84200.0, 91000.0, 94500.0, 99600.0, 115300.0], "2022": [49600.0, 72500.0, 76500.0, 78600.0, 81000.0, 89600.0, 93600.0, 97800.0, 112400.0], "2021": [45300.0, 70600.0, 73600.0, 76800.0, 79600.0, 86300.0, 91300.0, 96300.0, 110300.0], "2020": [42100.0, 65200.0, 70900.0, 74900.0, 78300.0, 84200.0, 90200.0, 94500.0, 108300.0], "2019": [40100.0, 63500.0, 68100.0, 72300.0, 75400.0, 81200.0, 89000.0, 93600.0, 106200.0], "2018": [38600.0, 60900.0, 67400.0, 69300.0, 74600.0, 79600.0, 87500.0, 91000.0, 104700.0], "2017": [35400.0, 58400.0, 65900.0, 67800.0, 72300.0, 77400.0, 84500.0, 90800.0, 102300.0], "2016": [33100.0, 56700.0, 64300.0, 66900.0, 71500.0, 75200.0, 82600.0, 90100.0, 100400.0], "2015": [31640.0, 53600.0, 63700.0, 65900.0, 69400.0, 73000.0, 81300.0, 89600.0, 99600.0], "2014": [29500.0, 50100.0, 62500.0, 65000.0, 68300.0, 70200.0, 78600.0, 88600.0, 98700.0], "2013": [28700.0, 48900.0, 61300.0, 64900.0, 66900.0, 68900.0, 76200.0, 86900.0, 96300.0], "2012": [26900.0, 45700.0, 58700.0, 63400.0, 64500.0, 67500.0, 74500.0, 84500.0, 94500.0], "2011": [24800.0, 43600.0, 55400.0, 63000.0, 62800.0, 65200.0, 72500.0, 83600.0, 93600.0], "2010": [22700.0, 47000.0, 53600.0, 62900.0, 60300.0, 63900.0, 70100.0, 82100.0, 92500.0], "2009": [20100.0, 42600.0, 51400.0, 61800.0, 58300.0, 61200.0, 68900.0, 81300.0, 91400.0], "2008": [19300.0, 39600.0, 49630.0, 60300.0, 54000.0, 59800.0, 67400.0, 79500.0, 90600.0], "2007": [19100.0, 34500.0, 47500.0, 59800.0, 51300.0, 57800.0, 65000.0, 76300.0, 89700.0], "2006": [18500.0, 31200.0, 45200.0, 59200.0, 48600.0, 54900.0, 63400.0, 74500.0, 88500.0], "2005": [18100.0, 29600.0, 43600.0, 58100.0, 46900.0, 52300.0, 61000.0, 73200.0, 87400.0], "2004": [17800.0, 28300.0, 41000.0, 57300.0, 44700.0, 50300.0, 58600.0, 71000.0, 86000.0], "2003": [17200.0, 26300.0, 38700.0, 55100.0, 42300.0, 46000.0, 57000.0, 68500.0, 84500.0], "2002": [16400.0, 24500.0, 35600.0, 54000.0, 40600.0, 42300.0, 55400.0, 64500.0, 80200.0], "2001": [16200.0, 22600.0, 33400.0, 53400.0, 38000.0, 40900.0, 53000.0, 63200.0, 79600.0], "2000": [16000.0, 21490.0, 31900.0, 51600.0, 35600.0, 38600.0, 51000.0, 60700.0, 77100.0], "1999": [15900.0, 20360.0, 29400.0, 48300.0, 32500.0, 35000.0, 48300.0, 59100.0, 72300.0], "1998": [15700.0, 20100.0, 27000.0, 45300.0, 30000.0, 31000.0, 45300.0, 58400.0, 70300.0]}}};
+
+        const bdComercio = [{"cat": "A", "desc": "Super Mercados", "monto": 75000.0}, {"cat": "B", "desc": "Mini Mercados", "monto": 65000.0}, {"cat": "C", "desc": "Venta de Bebidas, golosinas, Kiosco", "monto": 20000.0}, {"cat": "D", "desc": "Acopiadores de algodón en Bruto", "monto": 200000.0}, {"cat": "E", "desc": "Acopiadores de cereales y oleaginosas", "monto": 200000.0}, {"cat": "F", "desc": "Aserraderos", "monto": 150000.0}, {"cat": "G", "desc": "Bares/Carrito Bar", "monto": 30000.0}, {"cat": "H", "desc": "Bazar, ventas artículos hogar", "monto": 25000.0}, {"cat": "I", "desc": "Boutiques, Tiendas, Zapaterías", "monto": 30000.0}, {"cat": "J", "desc": "Carnicerías y Embutidos", "monto": 180000.0}, {"cat": "K", "desc": "Carpinterías", "monto": 45000.0}, {"cat": "L", "desc": "Comedores, Heladerías", "monto": 40000.0}, {"cat": "M", "desc": "Cooperativas", "monto": 45000.0}, {"cat": "N", "desc": "Elaboración Alimentos", "monto": 25000.0}, {"cat": "O", "desc": "Panificados, Pastelerías", "monto": 35000.0}, {"cat": "P", "desc": "Pollos y Avícolas", "monto": 35000.0}, {"cat": "Q", "desc": "Empresas Constructoras", "monto": 100000.0}, {"cat": "R", "desc": "Fábrica de Sodas", "monto": 25000.0}, {"cat": "S", "desc": "Farmacia y Perfumería", "monto": 45000.0}, {"cat": "T", "desc": "Gomería y Vulcanización", "monto": 40000.0}, {"cat": "U", "desc": "Informática, Celulares", "monto": 35000.0}, {"cat": "V", "desc": "Jugueterías", "monto": 30000.0}, {"cat": "W", "desc": "Librerías, fotocopias", "monto": 32000.0}, {"cat": "X", "desc": "Ladrillarías", "monto": 85000.0}, {"cat": "Y", "desc": "Opticas", "monto": 45000.0}, {"cat": "Z", "desc": "Peluquerías, Estética", "monto": 30000.0}, {"cat": "Al", "desc": "Agencias Quinielas", "monto": 50000.0}, {"cat": "B1", "desc": "Sub-agencias Quinielas", "monto": 30000.0}, {"cat": "C1", "desc": "Estudios Jurídicos/Contables", "monto": 42000.0}, {"cat": "D1", "desc": "Herrería, Tornerías", "monto": 50000.0}, {"cat": "El", "desc": "Taller Mecánico", "monto": 55000.0}, {"cat": "F1", "desc": "Taller Chapa y Pintura", "monto": 60000.0}, {"cat": "G1", "desc": "Taller Bicicletas/Motos", "monto": 29000.0}, {"cat": "H1", "desc": "Estación de Servicios", "monto": 200000.0}, {"cat": "II", "desc": "Venta Nafta/Lubricantes", "monto": 45000.0}, {"cat": "J1", "desc": "Materiales Construcción/Ferretería", "monto": 75000.0}, {"cat": "K1", "desc": "Frutas y Verduras", "monto": 25000.0}, {"cat": "L1", "desc": "Taller de Zapatos", "monto": 22000.0}, {"cat": "M1", "desc": "Comercios Zona Rural", "monto": 20000.0}, {"cat": "N1", "desc": "Salones Fiesta", "monto": 70000.0}, {"cat": "01", "desc": "Electrodomésticos/Muebles", "monto": 60000.0}, {"cat": "P1", "desc": "Locales Bailables", "monto": 75000.0}, {"cat": "Q1", "desc": "Lavaderos Vehículos", "monto": 35000.0}, {"cat": "R1", "desc": "Inmobiliarias", "monto": 100000.0}, {"cat": "S1", "desc": "Artículos Limpieza", "monto": 21000.0}, {"cat": "T1", "desc": "Artesanías", "monto": 13000.0}, {"cat": "Ul", "desc": "Academias Privadas", "monto": 30000.0}, {"cat": "VI", "desc": "Plantas Recicladoras", "monto": 65000.0}, {"cat": "W1", "desc": "Servicios Fúnebres", "monto": 72000.0}, {"cat": "Y1", "desc": "Consultorios Médicos", "monto": 48000.0}, {"cat": "Z2", "desc": "Servicios Postal", "monto": 35000.0}, {"cat": "A2", "desc": "Hoteles y Hospedajes", "monto": 75000.0}, {"cat": "B2", "desc": "Venta Maquinarias", "monto": 140000.0}, {"cat": "C2", "desc": "Gimnasios", "monto": 45000.0}, {"cat": "D2", "desc": "Viveros", "monto": 25000.0}, {"cat": "E2", "desc": "Repostería", "monto": 25000.0}, {"cat": "F2", "desc": "Servicio Katering", "monto": 40000.0}, {"cat": "G2", "desc": "Quincho-Piscina", "monto": 100000.0}];
+
+        bdComercio.forEach(c => {
+            document.getElementById('comRubro').innerHTML += `<option value="${c.monto}">Cat ${c.cat}: ${c.desc} ($ ${c.monto})</option>`;
         });
 
-        // Verificar si el año de fabricación existe en base
-        anioAutoInput.addEventListener('input', verificarAnio);
+        // -----------------------------------------------------
+        // LÓGICA PATENTES AUTOMÁTICA
+        // -----------------------------------------------------
+        let is0KM = false;
 
-        function verificarAnio() {
-            const tipo = tipoSelect.value;
-            const anio = anioAutoInput.value;
-
-            if (tipo && anio && anio.length === 4) {
-                if (tarifario[tipo].datos[anio]) {
-                    divCategoria.classList.remove('d-none');
-                    divMontoManual.classList.add('d-none');
-                    catSelect.required = true;
-                    montoBaseManualInput.required = false;
-                } else {
-                    divCategoria.classList.add('d-none');
-                    divMontoManual.classList.remove('d-none');
-                    catSelect.required = false;
-                    montoBaseManualInput.required = true;
-                }
+        function checkAnioPat() {
+            const anioModelo = parseInt(document.getElementById('patAnio').value);
+            const anioPago = parseInt(document.getElementById('patAnioPago').value) || 2026;
+            
+            if (anioModelo === anioPago) {
+                is0KM = true;
+                document.getElementById('div0KM').classList.remove('d-none');
+                document.getElementById('patOpcionesCobro').classList.add('d-none');
+                document.getElementById('patOpcionesAltaUsado').classList.add('d-none');
+                document.getElementById('patTramite').disabled = true; 
             } else {
-                divCategoria.classList.add('d-none');
-                divMontoManual.classList.add('d-none');
+                is0KM = false;
+                document.getElementById('div0KM').classList.add('d-none');
+                document.getElementById('patTramite').disabled = false;
+                togglePatentes();
+            }
+
+            const tipo = document.getElementById('patTipo').value;
+            if(tipo && anioModelo.toString().length === 4 && bdPat[tipo].datos[anioModelo]) {
+                document.getElementById('divPatCat').classList.remove('d-none');
+                document.getElementById('divPatManual').classList.add('d-none');
+            } else if (tipo && anioModelo.toString().length === 4) {
+                document.getElementById('divPatCat').classList.add('d-none');
+                document.getElementById('divPatManual').classList.remove('d-none');
             }
         }
 
-        // Al enviar el formulario
-        form.addEventListener('submit', function(e) {
-            e.preventDefault();
+        function togglePatentes() {
+            if(is0KM) return; 
+            const tr = document.getElementById('patTramite').value;
+            document.getElementById('patOpcionesCobro').classList.add('d-none');
+            document.getElementById('patOpcionesAltaUsado').classList.add('d-none');
+            document.getElementById('patOpcionesBaja').classList.add('d-none');
+
+            if(tr === 'cobro') document.getElementById('patOpcionesCobro').classList.remove('d-none');
+            if(tr === 'alta_usado') document.getElementById('patOpcionesAltaUsado').classList.remove('d-none');
+            if(tr === 'baja') document.getElementById('patOpcionesBaja').classList.remove('d-none');
+        }
+
+        function loadCategoriasPat() {
+            const tipo = document.getElementById('patTipo').value;
+            const catSelect = document.getElementById('patCat');
+            if(tipo) {
+                document.getElementById('patAnio').disabled = false;
+                catSelect.innerHTML = '<option value="" selected disabled>Seleccione...</option>';
+                bdPat[tipo].categorias.forEach((c, i) => catSelect.innerHTML += `<option value="${i}">${c}</option>`);
+                checkAnioPat();
+            }
+        }
+
+        function toggleSoloActual(forceState) {
+            const chk = document.getElementById('patSoloActual');
+            if(forceState !== undefined) {
+                chk.checked = forceState;
+            } else {
+                chk.checked = !chk.checked;
+            }
             
-            const isPrimeraVez = estadoPrimeraVez.checked;
-            const tipo = tipoSelect.value;
-            const anioModelo = parseInt(anioAutoInput.value);
-            let desdeAnio = parseInt(anioDesdeInput.value);
-            const mesActual = parseInt(mesActualInput.value);
-            const anioActual = parseInt(anioActualInput.value);
-            const cobraActual = cobraActualCheck.checked;
-            const daDeBaja = bajaTramiteCheck.checked;
-            const derechoOficina = parseFloat(derechoOficinaInput.value) || 0;
-            const costoBaja = 11000;
+            const btnBox = document.getElementById('btnSoloActual');
+            const divAtrasada = document.getElementById('divDeudaAtrasada');
+            const anioActual = document.getElementById('patAnioPago').value;
+            
+            if(chk.checked) {
+                btnBox.classList.add('active');
+                divAtrasada.classList.add('d-none'); 
+                document.getElementById('patDeudaDesde').value = anioActual; 
+            } else {
+                btnBox.classList.remove('active');
+                divAtrasada.classList.remove('d-none'); 
+            }
+        }
+
+        // FUNCIONALIDAD PARA ACTUALIZAR MESES DE MORA EN ALTA USADO
+        function actualizarMesesMora() {
+            const mesLD = parseInt(document.getElementById('patMesUltimoPagoOtro').value) || 1;
+            const anioLD = parseInt(document.getElementById('patAnioUltimoPagoOtro').value) || 2021;
+            const mesActual = parseInt(document.getElementById('patMesPago').value) || 1;
+            const anioActual = parseInt(document.getElementById('patAnioPago').value) || 2026;
+
+            let totalMesesMora = 0;
+            
+            // Lógica exacta: Tope legal de 5 años de prescripción (60 meses) + los meses del año actual
+            if (anioActual - anioLD >= 5) {
+                totalMesesMora = 60 + mesActual;
+            } else {
+                let anosDif = anioActual - anioLD;
+                totalMesesMora = (anosDif * 12) - mesLD + mesActual;
+            }
+            
+            if (totalMesesMora < 0) totalMesesMora = 0;
+            
+            document.getElementById('patMesesMoraManual').value = totalMesesMora;
+        }
+
+        function calcPatentes() {
+            const tipo = document.getElementById('patTipo').value;
+            const anioModelo = parseInt(document.getElementById('patAnio').value);
+            const mesActual = parseInt(document.getElementById('patMesPago').value);
+            const anioActual = parseInt(document.getElementById('patAnioPago').value);
+            
+            if(!tipo || !anioModelo) { alert("Complete tipo y año de vehículo"); return; }
             
             let montoBase = 0;
-            if (tarifario[tipo].datos[anioModelo]) {
-                const catIndex = catSelect.value;
-                if (!catIndex) {
-                    alert('Por favor seleccioná la categoría.');
-                    return;
-                }
-                montoBase = tarifario[tipo].datos[anioModelo][catIndex];
+            if (bdPat[tipo].datos[anioModelo]) {
+                const catIdx = document.getElementById('patCat').value;
+                if(!catIdx) { alert("Seleccione categoría."); return; }
+                montoBase = bdPat[tipo].datos[anioModelo][catIdx];
             } else {
-                montoBase = parseFloat(montoBaseManualInput.value);
-                if (!montoBase || montoBase <= 0) {
-                    alert('Por favor ingresá un monto base válido.');
-                    return;
-                }
+                montoBase = parseFloat(document.getElementById('patBaseManual').value) || 0;
+                if(!montoBase) { alert("Ingrese monto base manual."); return; }
             }
 
-            const ticketR1 = document.getElementById('ticketAtrasados');
-            const ticketR2 = document.getElementById('ticketActual');
-            const ticketPV = document.getElementById('ticketPrimeraVez');
-            const divGranTotal = document.getElementById('divGranTotal');
+            const cont = document.getElementById('patTicketsContainer');
+            cont.innerHTML = '';
+            let granTotal = 0;
 
-            // Reset UI
-            ticketR1.classList.add('d-none');
-            ticketR2.classList.add('d-none');
-            ticketPV.classList.add('d-none');
-            divGranTotal.classList.add('d-none');
+            if (is0KM) {
+                const mesFac = parseInt(document.getElementById('patMesCompra0km').value);
+                let porcentaje = 1.0;
+                if(mesFac === 4) porcentaje = 0.75;
+                if(mesFac === 7) porcentaje = 0.50;
+                if(mesFac === 9) porcentaje = 0.40;
+                if(mesFac === 11) porcentaje = 0.20;
+                if(mesFac === 12) porcentaje = 0.00;
 
-            if (isPrimeraVez) {
-                // --- LÓGICA PRIMERA VEZ (ÚNICO RECIBO) ---
-                let anosDif = anioActual - anioModelo;
-                if (anosDif > 5) anosDif = 5; // Tope 5 años
-                if (anosDif < 0) anosDif = 0;
+                const patenteProporcional = montoBase * porcentaje;
+                const inscripcion = montoBase * 0.10; 
+                const derecho = 5000;
+                const totalR = patenteProporcional + inscripcion + derecho;
+                granTotal += totalR;
+
+                cont.innerHTML += `
+                    <div class="ticket">
+                        <div class="ticket-title">Recibo: Inscripción 0KM (${anioActual})</div>
+                        <div class="d-flex justify-content-between text-muted" style="font-size:0.85rem"><span>Base Anual Completa:</span><span>${fmt.format(montoBase)}</span></div>
+                        <div class="d-flex justify-content-between fw-bold text-success"><span>Patente Proporcional (Art. 63):</span><span>${fmt.format(patenteProporcional)}</span></div>
+                        <div class="d-flex justify-content-between fw-bold text-warning"><span>Inscripción Inicial (10%):</span><span>+ ${fmt.format(inscripcion)}</span></div>
+                        <div class="d-flex justify-content-between text-primary mt-1 border-top pt-1"><span>Derecho de Oficina:</span><span>+ ${fmt.format(derecho)}</span></div>
+                        <div class="d-flex justify-content-between mt-2 pt-2 border-top fw-bold text-success fs-5"><span>Total 0KM:</span><span>${fmt.format(totalR)}</span></div>
+                    </div>
+                `;
+                document.getElementById('patTotalGeneral').innerText = fmt.format(granTotal);
+                return; 
+            }
+
+            const tr = document.getElementById('patTramite').value;
+
+            if(tr === 'cobro') {
+                let desde = parseInt(document.getElementById('patDeudaDesde').value);
+                const limite = anioActual - 5;
+                if(desde < limite) { alert(`Tope legal 5 años atrasados. Se ajusta deuda desde ${limite}.`); desde = limite; document.getElementById('patDeudaDesde').value = limite; }
                 
-                let mesesMora = (anosDif * 12) + mesActual;
+                const anioHasta = anioActual - 1;
                 
-                let monto10 = montoBase * 0.10;
-                let recargoPV = montoBase * (mesesMora / 100);
-                let totalPV = montoBase + monto10 + recargoPV + derechoOficina;
-                
-                if (daDeBaja) {
-                    totalPV += costoBaja;
-                    document.getElementById('divPVBaja').classList.remove('d-none');
-                } else {
-                    document.getElementById('divPVBaja').classList.add('d-none');
+                if(!document.getElementById('patSoloActual').checked && desde <= anioHasta) {
+                    const cantAnios = (anioHasta - desde) + 1;
+                    const moraMeses = cantAnios * 12;
+                    const baseTot = montoBase * cantAnios;
+                    const recargo = baseTot * (moraMeses/100);
+                    const derecho = 5000;
+                    const totalR = baseTot + recargo + derecho;
+                    granTotal += totalR;
+
+                    cont.innerHTML += `
+                        <div class="ticket">
+                            <div class="ticket-title">Recibo: Patentes Atrasadas (${desde}-${anioHasta})</div>
+                            <div class="d-flex justify-content-between"><span>Deuda Patente Base:</span><span>${fmt.format(baseTot)}</span></div>
+                            <div class="d-flex justify-content-between text-danger"><span>Recargo Mora (${moraMeses}%):</span><span>+ ${fmt.format(recargo)}</span></div>
+                            <div class="d-flex justify-content-between text-primary"><span>Derecho de Oficina:</span><span>+ ${fmt.format(derecho)}</span></div>
+                            <div class="d-flex justify-content-between mt-2 pt-2 border-top fw-bold text-success fs-5"><span>Total Atrasadas:</span><span>${fmt.format(totalR)}</span></div>
+                        </div>
+                    `;
                 }
 
-                // Mostrar Info
-                document.getElementById('txtPVAnioAuto').innerText = anioModelo;
-                document.getElementById('txtPVBase').innerText = formatter.format(montoBase);
-                document.getElementById('txtPV10').innerText = `+ ${formatter.format(monto10)}`;
-                document.getElementById('txtPVMeses').innerText = mesesMora;
-                document.getElementById('txtPVRecargo').innerText = `+ ${formatter.format(recargoPV)}`;
-                document.getElementById('txtPVOficina').innerText = formatter.format(derechoOficina);
-                document.getElementById('txtPVTotal').innerText = formatter.format(totalPV);
+                const recargo = montoBase * (mesActual/100);
+                const derecho = 5000;
+                const totalR = montoBase + recargo + derecho;
+                granTotal += totalR;
+
+                cont.innerHTML += `
+                    <div class="ticket">
+                        <div class="ticket-title">Recibo: Patente Año Actual (${anioActual})</div>
+                        <div class="d-flex justify-content-between"><span>Deuda Patente Base:</span><span>${fmt.format(montoBase)}</span></div>
+                        <div class="d-flex justify-content-between text-danger"><span>Recargo Mora (${mesActual}%):</span><span>+ ${fmt.format(recargo)}</span></div>
+                        <div class="d-flex justify-content-between text-primary"><span>Derecho de Oficina:</span><span>+ ${fmt.format(derecho)}</span></div>
+                        <div class="d-flex justify-content-between mt-2 pt-2 border-top fw-bold text-success fs-5"><span>Total Actual:</span><span>${fmt.format(totalR)}</span></div>
+                    </div>
+                `;
+
+            } else if (tr === 'alta_usado') {
+                const mesLD = parseInt(document.getElementById('patMesUltimoPagoOtro').value) || 1;
+                let anioLD = parseInt(document.getElementById('patAnioUltimoPagoOtro').value);
                 
-                ticketPV.classList.remove('d-none');
+                // Usar los meses editados a mano (o calculados solos)
+                let totalMesesMora = parseInt(document.getElementById('patMesesMoraManual').value) || 0;
+
+                let deudaPatentes = 0;
+                let recargoTotal = 0;
+                let detalleDeuda = "";
+
+                if (anioLD < anioActual || (anioLD === anioActual && mesLD < mesActual)) {
+                    // CÁLCULO JEFA: UNA SOLA BASE Y MORA POR MESES SELECCIONADOS
+                    deudaPatentes = montoBase; // Cobra una sola base
+                    recargoTotal = montoBase * (totalMesesMora / 100);
+                    
+                    detalleDeuda += `<div class="d-flex justify-content-between text-muted" style="font-size:0.85rem"><span>Base Única Patente:</span><span>${fmt.format(deudaPatentes)}</span></div>`;
+                    detalleDeuda += `<div class="d-flex justify-content-between text-danger mb-1" style="font-size:0.85rem"><span>Recargo Mora (${totalMesesMora} meses):</span><span>+ ${fmt.format(recargoTotal)}</span></div>`;
+                } else {
+                     detalleDeuda += `<div class="d-flex justify-content-between text-muted"><span>Patente al día s/ Libre Deuda</span><span>$ 0.00</span></div>`;
+                }
+
+                const inscripcion = montoBase * 0.10;
+                const derecho = 5000;
+                let totalR = deudaPatentes + recargoTotal + inscripcion + derecho;
+                
+                let htmlBaja = '';
+                if (document.getElementById('patBajaSimultanea').checked) {
+                    const costoBaja = 11000;
+                    totalR += costoBaja;
+                    htmlBaja = `<div class="d-flex justify-content-between text-danger border-top pt-1 mt-1"><span>Trámite Baja y Libre Deuda:</span><span>+ ${fmt.format(costoBaja)}</span></div>`;
+                }
+
+                granTotal += totalR;
+
+                cont.innerHTML += `
+                    <div class="ticket">
+                        <div class="ticket-title">Recibo: Alta Usado (Cálculo Único)</div>
+                        ${detalleDeuda}
+                        <div class="d-flex justify-content-between fw-bold text-warning border-top mt-2 pt-2"><span>Inscripción Inicial (10%):</span><span>+ ${fmt.format(inscripcion)}</span></div>
+                        <div class="d-flex justify-content-between text-primary"><span>Derecho Oficina (Alta):</span><span>+ ${fmt.format(derecho)}</span></div>
+                        ${htmlBaja}
+                        <div class="d-flex justify-content-between mt-2 pt-2 border-top fw-bold text-success fs-5"><span>Total Alta:</span><span>${fmt.format(totalR)}</span></div>
+                    </div>
+                `;
+
+            } else if (tr === 'baja') {
+                const certLibre = 6000;
+                const derOficina = 5000;
+                const totalR = certLibre + derOficina;
+                granTotal += totalR;
+
+                cont.innerHTML += `
+                    <div class="ticket">
+                        <div class="ticket-title">Recibo: Libre Deuda y Baja</div>
+                        <div class="d-flex justify-content-between text-danger"><span>Cert. Libre Gravamen:</span><span>${fmt.format(certLibre)}</span></div>
+                        <div class="d-flex justify-content-between text-primary"><span>Derecho Oficina Baja:</span><span>+ ${fmt.format(derOficina)}</span></div>
+                        <div class="d-flex justify-content-between mt-2 pt-2 border-top fw-bold text-success fs-5"><span>Total Baja:</span><span>${fmt.format(totalR)}</span></div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('patTotalGeneral').innerText = fmt.format(granTotal);
+        }
+
+        // -----------------------------------------------------
+        // LÓGICA COMERCIO
+        // -----------------------------------------------------
+        function toggleComercio() {
+            const tr = document.getElementById('comTramite').value;
+            if(tr === 'anual') {
+                document.getElementById('comOpcionesAnual').classList.remove('d-none');
+                document.getElementById('comOpcionesAlta').classList.add('d-none');
+            } else {
+                document.getElementById('comOpcionesAnual').classList.add('d-none');
+                document.getElementById('comOpcionesAlta').classList.remove('d-none');
+            }
+        }
+
+        function calcComercio() {
+            const tr = document.getElementById('comTramite').value;
+            const cont = document.getElementById('comTicketsContainer');
+            cont.innerHTML = '';
+            let granTotal = 0;
+
+            if(tr === 'anual') {
+                const montoBase = parseFloat(document.getElementById('comRubro').value);
+                const cuotasDebe = parseInt(document.getElementById('comCuotas').value);
+                const recargo = montoBase * (cuotasDebe * 0.01); 
+                const totalCom = montoBase + recargo;
+                granTotal += totalCom;
+
+                cont.innerHTML += `
+                    <div class="ticket">
+                        <div class="ticket-title">Derecho Comercial Anual</div>
+                        <div class="d-flex justify-content-between"><span>Base Anual:</span><span>${fmt.format(montoBase)}</span></div>
+                        <div class="d-flex justify-content-between text-danger"><span>Mora (1% x ${cuotasDebe} cuotas):</span><span>+ ${fmt.format(recargo)}</span></div>
+                        <div class="d-flex justify-content-between mt-2 pt-2 border-top fw-bold text-success fs-5"><span>Subtotal:</span><span>${fmt.format(totalCom)}</span></div>
+                    </div>
+                `;
+
+                if(document.getElementById('comLibretaRenovacion').checked) {
+                    granTotal += 10000;
+                    cont.innerHTML += `<div class="ticket"><div class="ticket-title">Libreta de Sanidad (Renovación)</div><div class="d-flex justify-content-between"><span>Costo Anual:</span><span>$ 10,000.00</span></div></div>`;
+                }
 
             } else {
-                // --- LÓGICA YA INSCRIPTO (2 RECIBOS) ---
-                // Validar Tope Legal
-                const limiteAnio = anioActual - 5;
-                if (desdeAnio < limiteAnio) {
-                    alert(`La Municipalidad cobra un máximo de 5 años atrasados (Prescripción). Se ajustará el inicio de la deuda al ${limiteAnio}.`);
-                    desdeAnio = limiteAnio;
-                    anioDesdeInput.value = limiteAnio;
+                const montoCat = parseFloat(document.getElementById('comCatAlta').value);
+                granTotal += montoCat;
+                cont.innerHTML += `<div class="ticket"><div class="ticket-title">Habilitación Inicial</div><div class="d-flex justify-content-between fw-bold"><span>Derecho Alta:</span><span>${fmt.format(montoCat)}</span></div></div>`;
+
+                if(document.getElementById('comLibretaNueva').checked) {
+                    granTotal += 20000;
+                    cont.innerHTML += `<div class="ticket"><div class="ticket-title">Libreta de Sanidad (Nueva)</div><div class="d-flex justify-content-between"><span>Alta Libreta:</span><span>$ 20,000.00</span></div></div>`;
+                }
+            }
+            document.getElementById('comTotalGeneral').innerText = fmt.format(granTotal);
+        }
+
+        // -----------------------------------------------------
+        // LÓGICA CEMENTERIO
+        // -----------------------------------------------------
+        function calcCementerio() {
+            const cont = document.getElementById('cemTicketsContainer');
+            cont.innerHTML = '';
+            let granTotal = 0;
+
+            const cobraOficina = document.getElementById('cemOficina').checked;
+            const valorOficina = 4000;
+
+            if(document.getElementById('cemLimpieza').checked) {
+                const desde = parseInt(document.getElementById('cemDeudaDesde').value) || 2026;
+                const mesActual = parseInt(document.getElementById('cemMesPago').value) || 1;
+                const anioActual = parseInt(document.getElementById('cemAnioPago').value) || 2026;
+                const incluirActual = document.getElementById('cemIncluirActual').checked;
+                
+                const anioHasta = anioActual - 1;
+
+                if(desde <= anioHasta) {
+                    const cantAnios = (anioHasta - desde) + 1;
+                    const baseTot = 5000 * cantAnios;
+                    const moraMeses = cantAnios * 12;
+                    const recargo = baseTot * (moraMeses/100);
+                    
+                    let totalR1 = baseTot + recargo;
+                    let htmlOficina1 = '';
+                    
+                    if(cobraOficina) {
+                        totalR1 += valorOficina;
+                        htmlOficina1 = `<div class="d-flex justify-content-between text-primary mt-1 border-top pt-1"><span>Derecho de Oficina:</span><span>+ ${fmt.format(valorOficina)}</span></div>`;
+                    }
+                    
+                    granTotal += totalR1;
+
+                    cont.innerHTML += `
+                        <div class="ticket">
+                            <div class="ticket-title">Recibo 1: Limpieza Atrasados (${desde} al ${anioHasta})</div>
+                            <div class="d-flex justify-content-between text-muted" style="font-size:0.85rem"><span>Base ($ 5.000 x ${cantAnios} años):</span><span>${fmt.format(baseTot)}</span></div>
+                            <div class="d-flex justify-content-between text-danger"><span>Recargo Mora (${moraMeses}%):</span><span>+ ${fmt.format(recargo)}</span></div>
+                            ${htmlOficina1}
+                            <div class="d-flex justify-content-between mt-2 pt-2 border-top fw-bold text-success fs-5"><span>Total Recibo 1:</span><span>${fmt.format(totalR1)}</span></div>
+                        </div>
+                    `;
                 }
 
-                let totalR1 = 0;
-                let totalR2 = 0;
-                let mostrarTotalGeneral = false;
-
-                const anioHastaAtrasado = anioActual - 1; 
-                
-                // Recibo 1
-                if (desdeAnio <= anioHastaAtrasado) {
-                    const cantidadAniosAtrasados = (anioHastaAtrasado - desdeAnio) + 1; 
-                    const montoBaseTotalAtrasado = montoBase * cantidadAniosAtrasados; 
-                    const mesesMoraTotal = cantidadAniosAtrasados * 12; 
-                    const recargoR1 = montoBaseTotalAtrasado * (mesesMoraTotal / 100); 
+                if(incluirActual) {
+                    const baseActual = 5000;
+                    let moraMesesActual = 0;
                     
-                    totalR1 = montoBaseTotalAtrasado + recargoR1 + derechoOficina; 
+                    if (mesActual > 4) {
+                        moraMesesActual = mesActual - 4;
+                    }
                     
-                    if(daDeBaja){
-                        totalR1 += costoBaja;
-                        document.getElementById('divR1Baja').classList.remove('d-none');
-                    } else {
-                        document.getElementById('divR1Baja').classList.add('d-none');
+                    const recargoActual = baseActual * (moraMesesActual/100);
+                    
+                    let totalR2 = baseActual + recargoActual;
+                    let htmlOficina2 = '';
+                    
+                    if(cobraOficina) {
+                        totalR2 += valorOficina;
+                        htmlOficina2 = `<div class="d-flex justify-content-between text-primary mt-1 border-top pt-1"><span>Derecho de Oficina:</span><span>+ ${fmt.format(valorOficina)}</span></div>`;
                     }
 
-                    document.getElementById('txtR1Periodo').innerText = `${desdeAnio} - ${anioHastaAtrasado}`;
-                    document.getElementById('txtR1Anos').innerText = `${cantidadAniosAtrasados} años`;
-                    document.getElementById('txtR1BaseUnitaria').innerText = formatter.format(montoBase);
-                    document.getElementById('txtR1AnosNum').innerText = cantidadAniosAtrasados;
-                    document.getElementById('txtR1BaseTotal').innerText = formatter.format(montoBaseTotalAtrasado);
-                    document.getElementById('txtR1Meses').innerText = `${mesesMoraTotal} meses`;
-                    document.getElementById('txtR1Porcentaje').innerText = mesesMoraTotal;
-                    document.getElementById('txtR1Recargo').innerText = formatter.format(recargoR1);
-                    document.getElementById('txtR1Oficina').innerText = formatter.format(derechoOficina);
-                    document.getElementById('txtR1Total').innerText = formatter.format(totalR1);
-                    ticketR1.classList.remove('d-none');
-                    mostrarTotalGeneral = true;
-                }
+                    granTotal += totalR2;
 
-                // Recibo 2
-                if (cobraActual) {
-                    const recargoR2 = montoBase * (mesActual / 100); 
-                    totalR2 = montoBase + recargoR2 + derechoOficina; 
-
-                    document.getElementById('txtR2Anio').innerText = anioActual;
-                    document.getElementById('txtR2Base').innerText = formatter.format(montoBase);
-                    document.getElementById('txtR2Meses').innerText = `${mesActual} meses`;
-                    document.getElementById('txtR2Porcentaje').innerText = mesActual;
-                    document.getElementById('txtR2Recargo').innerText = formatter.format(recargoR2);
-                    document.getElementById('txtR2Oficina').innerText = formatter.format(derechoOficina);
-                    document.getElementById('txtR2Total').innerText = formatter.format(totalR2);
-                    ticketR2.classList.remove('d-none');
-                    mostrarTotalGeneral = true;
-                }
-
-                // Total General
-                if (mostrarTotalGeneral && desdeAnio <= anioHastaAtrasado && cobraActual) {
-                     const granTotal = totalR1 + totalR2;
-                     document.getElementById('resTotal').innerText = formatter.format(granTotal);
-                     divGranTotal.classList.remove('d-none');
+                    cont.innerHTML += `
+                        <div class="ticket">
+                            <div class="ticket-title">Recibo 2: Limpieza Año Actual (${anioActual})</div>
+                            <div class="d-flex justify-content-between text-muted" style="font-size:0.85rem"><span>Base Año Actual:</span><span>${fmt.format(baseActual)}</span></div>
+                            <div class="d-flex justify-content-between text-danger"><span>Recargo Mora (${moraMesesActual}% - Venc. Abril):</span><span>+ ${fmt.format(recargoActual)}</span></div>
+                            ${htmlOficina2}
+                            <div class="d-flex justify-content-between mt-2 pt-2 border-top fw-bold text-success fs-5"><span>Total Recibo 2:</span><span>${fmt.format(totalR2)}</span></div>
+                        </div>
+                    `;
                 }
             }
-        });
+
+            if(document.getElementById('cemVentaNicho').checked) {
+                let totalNicho = 45000;
+                let htmlOficina3 = '';
+                
+                if(cobraOficina) {
+                    totalNicho += valorOficina;
+                    htmlOficina3 = `<div class="d-flex justify-content-between text-primary mt-1 border-top pt-1"><span>Derecho de Oficina:</span><span>+ ${fmt.format(valorOficina)}</span></div>`;
+                }
+                
+                granTotal += totalNicho;
+
+                cont.innerHTML += `
+                    <div class="ticket">
+                        <div class="ticket-title">Recibo: Venta de Nicho/Parcela</div>
+                        <div class="d-flex justify-content-between fw-bold text-warning"><span>Costo Único (Art. 25):</span><span>$ 45,000.00</span></div>
+                        ${htmlOficina3}
+                        <div class="d-flex justify-content-between mt-2 pt-2 border-top fw-bold text-success fs-5"><span>Total Venta:</span><span>${fmt.format(totalNicho)}</span></div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('cemTotalGeneral').innerText = fmt.format(granTotal);
+        }
     </script>
 </body>
 </html>
-
