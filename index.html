@@ -711,29 +711,28 @@ function limpiarDoc(){
 function textoHoja(){
   const v = {}; $('docCampos').querySelectorAll('[data-k]').forEach(e=>v[e.dataset.k] = e.type==='checkbox'?e.checked:esc(e.value.trim().toUpperCase()));
   const val = k => v[k] || '................................';
-  const enc = 'Municipalidad de Napenay<br>Departamento Independencia<br>Provincia del Chaco';
+  const logoH = LOGO ? `<div style="text-align:center"><img src="${LOGO}" style="height:75px"></div>` : '';
+  const enc = `${logoH}<div style="text-align:center;font-weight:bold;font-size:10pt;line-height:1.35;margin-top:6px">Departamento Independencia<br>Provincia del Chaco.<br>Municipalidad de Napenay</div><div style="border-top:2px solid #1f3fbf;border-bottom:2px solid #1f3fbf;height:6px;margin:14px 0 0"></div>`;
   const h = new Date(), fecha = `${h.getDate()} días del mes de ${MESES[h.getMonth()]} de ${h.getFullYear()}`;
-  const cierre = `<p style="text-align:justify">------A pedido de la parte interesada y al solo efecto de ser presentada ante las Autoridades Competentes que así lo requieran, se firma y sella la presente en la Municipalidad de Napenay, Departamento Independencia, Provincia del Chaco, a los ${fecha}.----------/</p><div class="firma">Firma y sello</div>`;
-  const lista = pares => '<p>'+pares.map(([a,b])=>`<b>${a}:</b> ${b}`).join('<br>')+'</p>';
+  const cierre = `<p style="text-align:justify;margin-top:30px">------A pedido de la parte interesada y al solo efecto de ser presentada ante las Autoridades Competentes que así lo requieran, se firma y sella la presente en la Municipalidad de Napenay, Departamento Independencia, Provincia del Chaco, a los ${fecha}.----------/</p>`;
+  const lista = pares => '<p style="margin-top:18px">'+pares.map(([a,b])=>`<b><u>${a}:</u></b> ${b}`).join('<br>')+'</p>';
   const t = $('docTipo').value;
   if(t==='vehiculo'){
     const anioL = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
     const f2 = `${h.getDate()} días del mes de ${MESES[h.getMonth()]} de ${anioL(h.getFullYear())}`;
     const par = (a,b) => `<b><u>${a}:</u></b> ${b}<br>`;
-    const logo = LOGO ? `<div style="text-align:center"><img src="${LOGO}" style="height:75px"></div>` : '';
-    return `${logo}<div style="text-align:center;font-weight:bold;font-size:10pt;line-height:1.35;margin-top:6px">Departamento Independencia<br>Provincia del Chaco.<br>Municipalidad de Napenay</div>
-    <div style="border-top:2px solid #1f3fbf;border-bottom:2px solid #1f3fbf;height:6px;margin:14px 0 0"></div>
+    return `${enc}
     <h5 style="margin:26px 0 22px">LIBRE DEUDA ${v.baja?'Y BAJA ':''}MUNICIPAL</h5>
     <p style="text-align:justify">---------La Autoridad Municipal que suscribe deja CONSTANCIA que el VEHICULO que más abajo se detalla se encuentra LIBRE DE DEUDA del REGISTRO DE PATENTE MUNICIPAL, con PAGO TOTAL HASTA EL ${val('pagoHasta')}.</p>
     <p style="margin-top:22px">${par('MARCA',val('marca'))}${par('MODELO',val('modelo'))}${par('TIPO',val('tipo'))}${par('AÑO',val('anio'))}${par('MOTOR',val('motor'))}${par('CHASIS',val('chasis'))}${par('DOMINIO',val('dominio'))}${par('TITULAR',val('titular'))}${par('DNI',val('dni'))}</p>
     ${v.baja?'<p style="margin-top:40px"><b><u>Conste que el vehículo:</u></b></p><p style="text-align:center;font-size:10pt">HA SIDO DADO DE BAJA DEL REGISTRO DE PATENTAMIENTO DE ESTE MUNICIPIO</p>':''}
     <p style="text-align:justify;margin-top:30px">------A pedido de la parte interesada y al solo efecto de ser presentada ante las Autoridades Competentes que así lo requieran, se firma y sella la misma en la Municipalidad de Napenay, Departamento Independencia, Provincia del Chaco, a los ${f2}.----------------------/</p>`;
   }
-  if(t==='legalidad') return `<div>${enc}</div><h5>CONSTANCIA DE LEGALIDAD<br>REGISTRO DE CONDUCTOR</h5>
+  if(t==='legalidad') return `${enc}<h5 style="margin:26px 0 22px">CONSTANCIA DE LEGALIDAD<br>REGISTRO DE CONDUCTOR</h5>
     <p style="text-align:justify">---------La autoridad municipal que suscribe <b>CERTIFICA</b> la <b>AUTENTICIDAD Y LEGALIDAD</b> del <b>REGISTRO DE CONDUCIR</b>, otorgado a <b>${val('titular')}</b>; DNI N.º <b>${val('dni')}</b>${v.sinDeuda?' y se deja <b>CONSTANCIA</b> que no adeuda impuestos y que no posee infracciones de tránsito dentro del ejido':''}.</p>`+
     lista([['N.º REGISTRO',val('registro')],['CATEGORÍA',val('categoria')+(v.categoria==='GENERAL'?' (Habilita para conducir toda clase de vehículos, motos, camiones, furgones, tractores, máquinas agrícolas, ambulancias y similares. Y los indicados en la categoría “B”)':'')],['OTORGADO',val('otorgado')],['VENCE',val('vence')],['CON HABILITACIÓN ANUAL HASTA EL DÍA',val('habilitado')]])+cierre;
-  return `<div>${enc}</div><h5>CONSTANCIA DE LIBRE DEUDA COMERCIAL</h5>
-    <p style="text-align:justify">---------La autoridad municipal que suscribe CERTIFICA que el contribuyente que más abajo se detalla, NO REGISTRA DEUDA alguna a la fecha de emisión de la presente, en concepto de IMPUESTOS COMERCIALES correspondiente a esta Municipalidad.</p><p><u>Datos del Contribuyente</u></p>`+
+  return `${enc}<h5 style="margin:26px 0 22px">CONSTANCIA DE LIBRE DEUDA COMERCIAL</h5>
+    <p style="text-align:justify">---------La autoridad municipal que suscribe CERTIFICA que el contribuyente que más abajo se detalla, NO REGISTRA DEUDA alguna a la fecha de emisión de la presente, en concepto de IMPUESTOS COMERCIALES correspondiente a esta Municipalidad.</p><p style="margin-top:18px"><b><u>Datos del Contribuyente</u></b></p>`+
     lista([['TITULAR',val('titular')],['DNI N.º',val('dni')],['DOMICILIO',val('domicilio')]])+
     lista([...(v.atrasados?[[`IMPUESTO COMERCIAL ATRASADO ${v.atrasadosDet?'AÑOS '+v.atrasadosDet:''}`,'$ '+v.atrasados]]:[]),[`IMPUESTO COMERCIAL ${h.getFullYear()}`,'$ '+val('actual')]])+
     '<p>SE DEJA CONSTANCIA EL PAGO DE IMPUESTOS AL DÍA DE LA FECHA.</p>'+cierre;
