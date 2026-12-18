@@ -54,6 +54,7 @@ body{background:var(--fondo);background-image:radial-gradient(circle at 10% -10%
 .btn-solo-actual.active{background:var(--v2);color:#fff!important}
 .btn-solo-actual.active .text-success,.btn-solo-actual.active .text-dark{color:#fff!important}
 .detectado{background:#fff8d6!important;border-color:#e0a800!important}
+.calculado{background:#e3f1ff!important;border-color:#5aa2e8!important}
 .alert{border-radius:14px;border:none}
 #hoja{background:#fff;color:#000;padding:44px 48px;font-family:'Times New Roman',serif;font-size:12pt;line-height:1.5;border:1px solid #dbe5df;border-radius:6px;box-shadow:0 10px 30px rgba(15,61,43,.12);position:relative;overflow:hidden}
 #hoja h5{font-weight:bold;text-align:center;text-decoration:underline;margin:25px 0}
@@ -261,7 +262,7 @@ details summary{cursor:pointer;color:var(--v2);font-weight:600}
     <label class="btn-calcular text-center d-block mt-0" style="cursor:pointer">📷 Sacar foto / elegir foto o PDF<input type="file" accept="image/*,application/pdf" class="d-none" id="fotoInput" onchange="cargarFoto(this)"></label>
     <div class="text-center mt-2"><canvas id="fotoPrevia" class="d-none"></canvas><br>
       <button class="btn btn-sm btn-outline-secondary d-none" id="btnGirar" onclick="girarFoto()">↻ Girar y volver a leer</button></div>
-    <div id="estadoFoto" class="info-box mt-2">Si tenés el título en PDF, subí el PDF (se lee exacto). Si es foto: de frente, con buena luz y sin reflejos. En el DNI, que se vea el código de barras (es lo que mejor se lee). <b>Siempre revisá los datos antes de imprimir.</b></div>
+    <div id="estadoFoto" class="info-box mt-2">Si tenés el título en PDF, subí el PDF (se lee exacto). Si es foto: de frente, con buena luz y sin reflejos. Para la constancia de legalidad lo más confiable es la foto del <b>DNI</b> (código de barras): trae nombre, DNI y fecha de nacimiento. Del carnet solo hace falta la fecha de <b>Otorgado</b>. <b>Siempre revisá los datos antes de imprimir.</b><br><small>Amarillo: leído de la foto. Celeste: calculado (vence = otorgado + 5 años; habilitación anual = próximo cumpleaños, Art. 50).</small></div>
     <details class="mb-3 d-none" id="detTexto"><summary>Ver texto leído de la foto</summary><pre id="textoLeido" class="small bg-light p-2" style="white-space:pre-wrap"></pre></details>
     <div class="row g-2" id="docCampos"></div>
     <button class="btn btn-outline-success mt-3 d-none" id="btnAPatentes" onclick="pasarAPatentes()">Usar estos datos en Patentes</button>
@@ -653,7 +654,7 @@ const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const CAMPOS = {
  vehiculo:[['marca','Marca'],['modelo','Modelo'],['tipo','Tipo'],['anio','Año'],['motor','N° Motor'],['chasis','N° Chasis'],['dominio','Dominio'],['titular','Titular',12],['dni','DNI'],['pagoHasta','Pago total hasta'],['baja','Dar de baja del registro','check']],
- legalidad:[['titular','Apellido y nombre',12],['dni','DNI'],['registro','N° de registro'],['categoria','Categoría','cat'],['otorgado','Otorgado'],['vence','Vence'],['habilitado','Habilitación anual hasta'],['sinDeuda','No adeuda ni tiene infracciones','check']],
+ legalidad:[['titular','Apellido y nombre',12],['dni','DNI'],['registro','N° de registro'],['categoria','Categoría','cat'],['nacimiento','Fecha de nacimiento'],['otorgado','Otorgado (dd/mm/aaaa)'],['vence','Vence (se calcula: +5 años)'],['habilitado','Habilitación anual hasta (cumpleaños)'],['sinDeuda','No adeuda ni tiene infracciones','check']],
  comercial:[['titular','Apellido y nombre',12],['dni','DNI'],['domicilio','Domicilio',12],['atrasadosDet','Años atrasados abonados'],['atrasados','Monto atrasados ($)'],['actual','Monto año actual ($)']]
 };
 let datosDoc = {}, fotoCanvas = null, lectura = 0, ocr = null;
@@ -672,10 +673,25 @@ function armarFormDoc(){
   pintarHoja();
 }
 function llenar(d, marcar){
-  for(const [k,v] of Object.entries(d)){ const e=$('d_'+k); if(e && v){ e.value=v; if(marcar) e.classList.add('detectado'); } }
+  for(const [k,v] of Object.entries(d)){ const e=$('d_'+k); if(e && v){ e.value=v; e.classList.remove('calculado'); if(marcar) e.classList.add('detectado'); } }
+  autoFechas();
 }
-$('docCampos').addEventListener('input', e=>{ e.target.classList.remove('detectado'); pintarHoja(); });
+$('docCampos').addEventListener('input', e=>{ e.target.classList.remove('detectado','calculado'); if(['d_otorgado','d_nacimiento'].includes(e.target.id)) autoFechas(); pintarHoja(); });
 $('docCampos').addEventListener('change', pintarHoja);
+
+const pF = t => { const m = String(t).match(/^\s*(\d{1,2})[\/\-. ](\d{1,2})[\/\-. ](\d{4})\s*$/); return m ? [+m[1],+m[2],+m[3]] : null; };
+const sF = (d,m,y) => `${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`;
+function autoFechas(){
+  if($('docTipo').value!=='legalidad') return;
+  const poner = (id,v) => { const e=$('d_'+id); if(!e) return; if(!e.value || e.classList.contains('calculado')){ e.value=v; e.classList.add('calculado'); } };
+  const o = pF($('d_otorgado').value), n = pF($('d_nacimiento').value);
+  if(o) poner('vence', sF(o[0],o[1],o[2]+5));
+  if(n){
+    const h = new Date(); let y = h.getFullYear();
+    if(new Date(y,n[1]-1,n[0]) <= new Date(h.getFullYear(),h.getMonth(),h.getDate())) y++;
+    poner('habilitado', sF(n[0],n[1],y));
+  }
+}
 function limpiarDoc(){
   lectura++; datosDoc={}; fotoCanvas=null;
   ['fotoPrevia','btnGirar','detTexto'].forEach(i=>$(i).classList.add('d-none'));
@@ -781,7 +797,8 @@ function datosDeCodigo(txt){
   if(p[0]===''){ [dni,ape,nom] = [p[1],p[4],p[5]]; }   // DNI formato anterior
   else { [ape,nom,dni] = [p[1],p[2],p[4]]; }           // DNI actual
   if(!ape || !/\d{6,}/.test(dni||'')) return null;
-  return {titular:`${ape} ${nom}`, dni:conPuntos(dni), registro:conPuntos(dni)};
+  const nac = (txt.match(/\d{2}\/\d{2}\/\d{4}/)||[''])[0];
+  return {titular:`${ape} ${nom}`, dni:conPuntos(dni), registro:conPuntos(dni), nacimiento:nac};
 }
 
 function datosDeTitulo(texto){
@@ -811,7 +828,43 @@ function datosDeTitulo(texto){
   if(dom) d.dominio = dom;
   return d;
 }
+
+const PALABRAS_DOC = /APELLIDO|NOMBRES|DOMICILIO|OTORGAD|VENCE|ESTADO CIVIL|REGISTRO|CONDUCTOR|MUNICIPALIDAD|PROVINCIA|DOMINIO|MARCA|MODELO|MOTOR|CHASIS|TITULAR|DOCUMENTO|NACI[OÓ]|NACIONAL|D\.?N\.?I/g;
+const puntaje = t => new Set(t.toUpperCase().match(PALABRAS_DOC)||[]).size;
+function rotarCanvas(c, deg){
+  const r = -deg*Math.PI/180, w=c.width, h=c.height, k = Math.min(1, 2000/Math.max(w,h));
+  const nw = Math.abs(w*Math.cos(r))+Math.abs(h*Math.sin(r)), nh = Math.abs(w*Math.sin(r))+Math.abs(h*Math.cos(r));
+  const o = document.createElement('canvas'); o.width=nw*k; o.height=nh*k;
+  const x = o.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,o.width,o.height);
+  x.filter = 'grayscale(1) contrast(1.35)'; x.scale(k,k); x.translate(nw/2,nh/2); x.rotate(r); x.drawImage(c,-w/2,-h/2);
+  return o;
+}
+function datosDeCarnet(texto){
+  const T = texto.toUpperCase(), d = {};
+  const fecha = et => {
+    const m = T.match(new RegExp(et+'[^0-9]{0,14}(\\d{1,2})[^0-9]{1,10}(\\d{1,2})[^0-9]{1,10}(\\d{4}|\\d{2})(?!\\d)'));
+    if(!m) return '';
+    let [,dd,mm,aa] = m; if(aa.length===2) aa = '20'+aa;
+    if(+dd<1||+dd>31||+mm<1||+mm>12) return '';
+    return `${dd.padStart(2,'0')}/${mm.padStart(2,'0')}/${aa}`;
+  };
+  d.nacimiento = fecha('NACI[OÓ] EL');
+  if(/ESPECIAL/.test(T)) d.categoria='ESPECIAL (MOTOS)'; else if(/GENERAL|GENERA\b/.test(T)) d.categoria='GENERAL';
+  d.otorgado = fecha('OTORGAD[OA]'); d.vence = fecha('VENC[EI]');
+  if(!d.vence){ const i = Math.max(T.search(/OTORGAD/),0), m = T.slice(i).match(/(\d{2})\s*[-\/.]\s*(\d{2})\s+(\d{2})(?!\d)/); if(m && +m[1]<=31 && +m[2]>=1 && +m[2]<=12) d.vence = `${m[1]}/${m[2]}/20${m[3]}`; }
+  const dni = T.match(/(?<!\d)(\d{2})[.\s]{0,2}(\d{3})[.\s]{0,2}(\d{3})(?!\d)/);
+  if(dni){ d.dni = `${dni[1]}.${dni[2]}.${dni[3]}`; d.registro = d.dni; }
+  const STOP = /PROVINCIA|CHAC\w*|MUNICIPALIDAD|NAPE\w*|REGISTRO|CONDUC\w*|DOMICILIO|PLANTA|URBANA|ESTADO|CIVIL|SOLTER\w*|CASAD\w*|NACI\w*|EDAD|POSITIV\w*|NEGATIV\w*|ARGENTIN\w*|FIRMA|AUTORI\w*|DIRECTOR\w*|VENCE|OTORGAD\w*|APELLIDOS?|NOMBRES?|SANG\w*|MUNI\w*|RECAUD\w*|CONDUCTOR/;
+  const lineas = texto.replace(/\b([A-ZÁÉÍÓÚÑ]) ([A-ZÁÉÍÓÚÑ]{3,})/g,'$1$2').split('\n')
+    .map(l=>(l.match(/[A-ZÁÉÍÓÚÑ]{4,}/g)||[]).filter(w=>!STOP.test(w))).filter(a=>a.length);
+  if(lineas[0]) d.apellido = lineas[0].join(' ');
+  if(lineas[1]) d.nombres = lineas[1].join(' ');
+  if(d.apellido) d.titular = `${d.apellido} ${d.nombres||''}`.trim();
+  return d;
+}
+const esCarnet = t => (t.toUpperCase().match(/OTORGAD|VENCE|ESTADO CIVIL|REGISTRO DE CONDUC|G\. ?SANG/g)||[]).length>=2;
 function datosDeTexto(texto){
+  if(esCarnet(texto)){ const c = datosDeCarnet(texto); delete c.apellido; delete c.nombres; return c; }
   if(/NRO\.? ?MOTOR|NRO\.? ?CHASIS|T[IÍ]TULO DEL AUTOMOTOR/i.test(texto)){ const t = datosDeTitulo(texto); if(t.marca||t.motor||t.chasis||t.titular) return t; }
   const L = texto.toUpperCase().split('\n').map(s=>s.replace(/[|_]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
   const T = L.join('\n');
@@ -852,7 +905,7 @@ async function leerFoto(){
   prev.width=fotoCanvas.width; prev.height=fotoCanvas.height; prev.getContext('2d').drawImage(fotoCanvas,0,0);
   prev.classList.remove('d-none'); $('btnGirar').classList.remove('d-none');
   // una foto nueva reemplaza los datos leídos antes
-  $('docCampos').querySelectorAll('.detectado').forEach(e=>{ e.value=''; e.classList.remove('detectado'); });
+  if(tipo!=='legalidad') $('docCampos').querySelectorAll('.detectado').forEach(e=>{ e.value=''; e.classList.remove('detectado'); });
   pintarHoja();
   est.textContent='Leyendo la foto...';
   await new Promise(r=>setTimeout(r,60));
@@ -861,10 +914,20 @@ async function leerFoto(){
   if(codigo){ llenar(codigo,true); pintarHoja(); est.textContent='Código de barras del DNI leído. Revisá los datos en amarillo y completá el resto.'; return; }
   if(!window.Tesseract){ est.textContent='No se pudo cargar el lector. La primera vez hace falta internet. Podés completar a mano.'; return; }
   try{
-    if(!ocr) ocr = Tesseract.createWorker('spa',1,{logger:m=>{ if(m.status==='recognizing text') est.textContent=`Leyendo... ${Math.round(m.progress*100)}%`; }});
+    let etapa = '';
+    if(!ocr) ocr = Tesseract.createWorker('spa',1,{logger:m=>{ if(m.status==='recognizing text') est.textContent=`Leyendo${etapa}... ${Math.round(m.progress*100)}%`; }});
     const w = await ocr;
-    const {data} = await w.recognize(fotoCanvas);
-    if(turno!==lectura) return;   // se limpió o se cargó otra foto mientras leía
+    const angulos = [0,24,-24,12,-12,36,-36];
+    let data = null, mejor = -1;
+    for(let i=0;i<angulos.length;i++){
+      if(turno!==lectura) return;
+      etapa = i ? ` (probando inclinación ${i}/${angulos.length-1})` : '';
+      const r = (await w.recognize(angulos[i] ? rotarCanvas(fotoCanvas,angulos[i]) : fotoCanvas)).data;
+      const p = puntaje(r.text);
+      if(p>mejor){ mejor=p; data=r; }
+      if(p>=5) break;
+    }
+    if(turno!==lectura) return;
     $('textoLeido').textContent = data.text; $('detTexto').classList.remove('d-none');
     const d = datosDeTexto(data.text);
     llenar(d,true); pintarHoja();
