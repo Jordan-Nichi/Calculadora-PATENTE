@@ -62,6 +62,7 @@ body{background:var(--fondo);background-image:radial-gradient(circle at 10% -10%
 #hoja .texto{position:relative;z-index:1}
 #hoja .marca-texto{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-52deg);white-space:nowrap;font-family:Arial,Helvetica,sans-serif;font-weight:bold;z-index:0;pointer-events:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #hoja .firma{margin-top:80px;margin-left:auto;width:230px;border-top:1px solid #000;text-align:center}
+#fotoPrevia.recorte{max-height:420px!important;touch-action:none;cursor:crosshair}
 #fotoPrevia{max-width:100%;max-height:220px;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,.15)}
 details summary{cursor:pointer;color:var(--v2);font-weight:600}
 @media (max-width:767px){.header{padding-bottom:64px}.header h2{font-size:1.35rem}#hoja{padding:24px 20px}.total-amount{font-size:2rem}}
@@ -262,7 +263,8 @@ details summary{cursor:pointer;color:var(--v2);font-weight:600}
     </select>
     <label class="btn-calcular text-center d-block mt-0" style="cursor:pointer">📷 Sacar foto / elegir foto o PDF<input type="file" accept="image/*,application/pdf" class="d-none" id="fotoInput" onchange="cargarFoto(this)"></label>
     <div class="text-center mt-2"><canvas id="fotoPrevia" class="d-none"></canvas><br>
-      <button class="btn btn-sm btn-outline-secondary d-none" id="btnGirar" onclick="girarFoto()">↻ Girar y volver a leer</button></div>
+      <button class="btn btn-sm btn-outline-secondary d-none" id="btnGirar" onclick="girarFoto()">↻ Girar y volver a leer</button>
+      <button class="btn btn-sm btn-success d-none" id="btnLeerCarnet" onclick="leerCarnet()">Leer carnet (zona marcada)</button></div>
     <div id="estadoFoto" class="info-box mt-2">Si tenés el título en PDF, subí el PDF (se lee exacto). Si es foto: de frente, con buena luz y sin reflejos. Para la constancia de legalidad lo más confiable es la foto del <b>DNI</b> (código de barras): trae nombre, DNI y fecha de nacimiento. Del carnet solo hace falta la fecha de <b>Otorgado</b>. <b>Siempre revisá los datos antes de imprimir.</b><br><small>Amarillo: leído de la foto. Celeste: calculado (vence = otorgado + 5 años; habilitación anual = próximo cumpleaños, Art. 50).</small></div>
     <details class="mb-3 d-none" id="detTexto"><summary>Ver texto leído de la foto</summary><pre id="textoLeido" class="small bg-light p-2" style="white-space:pre-wrap"></pre></details>
     <div class="row g-2" id="docCampos"></div>
@@ -703,7 +705,7 @@ function autoFechas(){
   }
 }
 function limpiarDoc(){
-  lectura++; datosDoc={}; fotoCanvas=null;
+  lectura++; sel=null; $('btnLeerCarnet').classList.add('d-none'); $('fotoPrevia').classList.remove('recorte'); datosDoc={}; fotoCanvas=null;
   ['fotoPrevia','btnGirar','detTexto'].forEach(i=>$(i).classList.add('d-none'));
   $('textoLeido').textContent=''; $('estadoFoto').textContent='Listo para una foto nueva.';
   armarFormDoc();
@@ -935,7 +937,7 @@ async function leerFoto(){
   const turno = ++lectura, tipo = $('docTipo').value, est = $('estadoFoto');
   const prev = $('fotoPrevia');
   prev.width=fotoCanvas.width; prev.height=fotoCanvas.height; prev.getContext('2d').drawImage(fotoCanvas,0,0);
-  prev.classList.remove('d-none'); $('btnGirar').classList.remove('d-none');
+  prev.classList.remove('d-none','recorte'); $('btnGirar').classList.remove('d-none'); $('btnLeerCarnet').classList.add('d-none'); sel=null;
   // una foto nueva reemplaza los datos leídos antes
   if(tipo!=='legalidad') $('docCampos').querySelectorAll('.detectado').forEach(e=>{ e.value=''; e.classList.remove('detectado'); });
   pintarHoja();
@@ -944,6 +946,7 @@ async function leerFoto(){
   let codigo = null;
   if(tipo!=='vehiculo'){ const t = leerCodigoDNI(fotoCanvas); if(t) codigo = datosDeCodigo(t); }
   if(codigo){ llenar(codigo,true); pintarHoja(); est.textContent='Código de barras del DNI leído. Revisá los datos en amarillo y completá el resto.'; return; }
+  if(tipo!=='vehiculo'){ modoRecorte(); return; }
   if(!window.Tesseract){ est.textContent='No se pudo cargar el lector. La primera vez hace falta internet. Podés completar a mano.'; return; }
   try{
     let etapa = '';
@@ -966,6 +969,96 @@ async function leerFoto(){
     const n = $('docCampos').querySelectorAll('.detectado').length;
     est.textContent = n ? `Se completaron ${n} campos (en amarillo). Comparalos con el original: la lectura puede equivocar letras y números.` : 'No pude reconocer datos. Probá otra foto más cerca, derecha y sin reflejos, o completá a mano.';
   }catch(e){ ocr=null; est.textContent='No se pudo leer la foto (revisá la conexión a internet). Podés completar a mano.'; }
+}
+
+
+// ---- lectura del carnet por zonas (hay que marcar la tarjeta) ----
+let sel = null, arrastre = null;
+function modoRecorte(){
+  const prev = $('fotoPrevia');
+  sel = {x:0,y:0,w:fotoCanvas.width,h:fotoCanvas.height};
+  prev.classList.add('recorte'); $('btnLeerCarnet').classList.remove('d-none');
+  dibujarSel();
+  $('estadoFoto').innerHTML = 'No encontré código de barras. <b>Si es el carnet:</b> arrastrá con el dedo o el mouse un recuadro justo sobre la <b>tarjeta</b> (derecha y sin mucho borde) y tocá <b>Leer carnet</b>. Si es un DNI, sacá la foto de la parte de atrás (código de barras).';
+}
+function dibujarSel(){
+  const c = $('fotoPrevia'), x = c.getContext('2d');
+  x.drawImage(fotoCanvas,0,0);
+  if(!sel) return;
+  x.fillStyle='rgba(0,0,0,.5)'; x.fillRect(0,0,c.width,c.height);
+  x.drawImage(fotoCanvas,sel.x,sel.y,sel.w,sel.h,sel.x,sel.y,sel.w,sel.h);
+  x.strokeStyle='#22a06b'; x.lineWidth=Math.max(4,c.width/180); x.strokeRect(sel.x,sel.y,sel.w,sel.h);
+}
+(function(){
+  const c = $('fotoPrevia');
+  const pt = e => { const r=c.getBoundingClientRect(); return {x:Math.max(0,Math.min(c.width,(e.clientX-r.left)*c.width/r.width)), y:Math.max(0,Math.min(c.height,(e.clientY-r.top)*c.height/r.height))}; };
+  c.addEventListener('pointerdown',e=>{ if(!c.classList.contains('recorte')) return; c.setPointerCapture(e.pointerId); arrastre=pt(e); });
+  c.addEventListener('pointermove',e=>{ if(!arrastre) return; const p=pt(e); sel={x:Math.min(arrastre.x,p.x),y:Math.min(arrastre.y,p.y),w:Math.abs(p.x-arrastre.x),h:Math.abs(p.y-arrastre.y)}; dibujarSel(); });
+  c.addEventListener('pointerup',()=>{ arrastre=null; if(sel && (sel.w<40||sel.h<40)){ sel={x:0,y:0,w:c.width,h:c.height}; dibujarSel(); } });
+})();
+const ZONAS_CARNET = {ape:[.19,.255,.76,.325],nom:[.19,.32,.76,.39],dni:[.10,.425,.42,.505],nac:[.14,.54,.44,.62],otg:[.15,.67,.43,.76],ven:[.48,.67,.78,.76],nro:[.69,.035,.99,.115],cat:[.75,.18,.99,.26]};
+const SUST = {'5':'06','9':'08','0':'98','8':'03','6':'5','1':'7','7':'1','3':'8','2':'7'};
+function arreglaNum(s, ok){
+  if(ok(s)) return s;
+  for(let i=0;i<s.length;i++) for(const r of (SUST[s[i]]||'')){ const t=s.slice(0,i)+r+s.slice(i+1); if(ok(t)) return t; }
+  return null;
+}
+function fechaOk(d,m,y){ const f=new Date(y,m-1,d); return f.getFullYear()===y && f.getMonth()===m-1 && f.getDate()===d; }
+function leerFechaZona(txt, [y0,y1]){
+  const g = txt.match(/\d+/g)||[], trip = [];
+  for(let i=0;i+2<g.length;i++) trip.push(g.slice(i,i+3));
+  if(g.length===1 && /^(\d{6}|\d{8})$/.test(g[0])) trip.push([g[0].slice(0,2),g[0].slice(2,4),g[0].slice(4)]);
+  for(const [a,b,c] of trip.reverse()){
+    if(a.length>2||b.length>2||(c.length!==2&&c.length!==4)) continue;
+    const d = arreglaNum(a,v=>+v>=1&&+v<=31), m = arreglaNum(b,v=>+v>=1&&+v<=12);
+    const y = arreglaNum(c.length===2?'20'+c:c, v=>+v>=y0&&+v<=y1);
+    if(d&&m&&y&&fechaOk(+d,+m,+y)) return {d:+d,m:+m,y:+y};
+  }
+  return null;
+}
+const fTxt = f => f ? sF(f.d,f.m,f.y) : '';
+async function leerCarnet(){
+  const turno = ++lectura, est = $('estadoFoto');
+  if(!window.Tesseract){ est.textContent='No se pudo cargar el lector (hace falta internet la primera vez). Completá a mano.'; return; }
+  const W=801, H=641, c = document.createElement('canvas'); c.width=W; c.height=H;
+  const x = c.getContext('2d'); x.filter='grayscale(1) contrast(1.4)'; x.drawImage(fotoCanvas,sel.x,sel.y,sel.w,sel.h,0,0,W,H);
+  const out = {};
+  try{
+    if(!ocr) ocr = Tesseract.createWorker('spa',1,{logger:()=>{}});
+    const w = await ocr; let n = 0;
+    for(const [k,[a,b,c2,d]] of Object.entries(ZONAS_CARNET)){
+      if(turno!==lectura) return;
+      est.textContent = `Leyendo el carnet... ${++n}/8`;
+      const zc = document.createElement('canvas'); zc.width=(c2-a)*W*3; zc.height=(d-b)*H*3;
+      const zx = zc.getContext('2d'); zx.imageSmoothingQuality='high'; zx.filter='contrast(1.5)'; zx.drawImage(c,a*W,b*H,(c2-a)*W,(d-b)*H,0,0,zc.width,zc.height);
+      const num = ['dni','nac','otg','ven','nro'].includes(k);
+      await w.setParameters({tessedit_pageseg_mode:'7', tessedit_char_whitelist: num ? '0123456789./- ' : 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ '});
+      out[k] = (await w.recognize(zc)).data.text.trim();
+    }
+    await w.setParameters({tessedit_pageseg_mode:'3', tessedit_char_whitelist:''});
+  }catch(e){ ocr=null; est.textContent='No se pudo leer (revisá la conexión a internet). Podés completar a mano.'; return; }
+  if(turno!==lectura) return;
+  $('textoLeido').textContent = Object.entries(out).map(([k,v])=>`${k}: ${v}`).join('\n'); $('detTexto').classList.remove('d-none');
+  const letras = t => t.replace(/[^A-ZÁÉÍÓÚÑ ]/g,' ').split(/\s+/).filter(p=>p.length>1).join(' ');
+  const dat = {}, ok = [], mal = [], avisos = [];
+  const ape = letras(out.ape), nom = letras(out.nom);
+  if(ape && nom){ dat.titular = `${ape} ${nom}`; ok.push('nombre'); } else mal.push('nombre');
+  const run = t => (t.replace(/\D/g,'').match(/\d{7,8}/g)||[]).pop()||'';
+  const dniZ = run(out.dni), nroDigs = out.nro.replace(/\D/g,'');
+  if(dniZ){
+    dat.dni = dat.registro = conPuntos(dniZ); ok.push('DNI');
+    avisos.push(nroDigs.includes(dniZ) ? 'El DNI coincide con el N° del carnet.' : '⚠ El N° del carnet no coincide con el DNI leído: revisá el DNI.');
+  } else mal.push('DNI');
+  if(/GEN|ENER|ERAL/.test(out.cat)) dat.categoria='GENERAL'; else if(/ESP/.test(out.cat)) dat.categoria='ESPECIAL (MOTOS)';
+  if(dat.categoria) ok.push('categoría');
+  const anioHoy = new Date().getFullYear();
+  const nac = leerFechaZona(out.nac,[1925,anioHoy-14]); if(nac){ dat.nacimiento=fTxt(nac); ok.push('nacimiento'); } else mal.push('nacimiento');
+  const otg = leerFechaZona(out.otg,[2000,anioHoy+1]); if(otg){ dat.otorgado=fTxt(otg); ok.push('otorgado'); } else mal.push('otorgado');
+  const ven = leerFechaZona(out.ven,[2000,anioHoy+8]);
+  if(ven && otg && [1,3,5].includes(ven.y-otg.y) && ven.d===otg.d && ven.m===otg.m){ dat.vence=fTxt(ven); ok.push('vence'); }
+  $('docCampos').querySelectorAll('[data-k]').forEach(e=>{ if(e.dataset.k in dat) e.classList.remove('calculado'); });
+  llenar(dat,true); pintarHoja();
+  est.innerHTML = `<b>Leído:</b> ${ok.join(', ')||'nada'}.${mal.length?` <b>No pude leer con seguridad:</b> ${mal.join(', ')} (completalos a mano).`:''} ${avisos.join(' ')}<br><small>Los datos dudosos se dejan vacíos antes que inventarlos. Revisá siempre contra el carnet.</small>`;
 }
 
 // ============ INICIO ============
