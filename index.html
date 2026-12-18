@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sistema Único de Liquidación Municipal - Napenay</title>
+<title>Panel de gestión</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#0f3d2b">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
@@ -11,53 +13,77 @@
 <script>const PDFJS_WORKER="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";</script>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <style>
-body { background-color:#f4f7f6; font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; transition:background-color .3s; }
-.header { background:#1a4331; color:#fff; padding:20px 0; box-shadow:0 4px 6px rgba(0,0,0,.1); position:relative; }
-.nav-tabs .nav-link { color:#1a4331; font-weight:bold; }
-.nav-tabs .nav-link.active { background:#2d6a4f; color:#fff; border-color:#2d6a4f; }
-.card-custom { border:none; border-radius:10px; box-shadow:0 4px 15px rgba(0,0,0,.05); }
-.section-title { color:#2d6a4f; font-weight:bold; border-bottom:2px solid #e9ecef; padding-bottom:5px; margin-bottom:15px; }
-.ticket { background:#fff; border:2px dashed #ccc; border-radius:8px; padding:15px; margin-bottom:15px; color:#333; }
-.ticket-title { font-weight:bold; color:#1a4331; border-bottom:1px solid #eee; padding-bottom:8px; margin-bottom:10px; text-transform:uppercase; }
-.result-card { background:linear-gradient(135deg,#1a4331 0%,#2d6a4f 100%); color:#fff; }
-.total-amount { font-size:2.2rem; font-weight:bold; text-shadow:1px 1px 2px rgba(0,0,0,.2); }
-.btn-calcular { background:#2d6a4f; color:#fff; font-weight:bold; border:none; padding:12px 20px; font-size:1.1rem; width:100%; margin-top:10px; border-radius:6px; }
-.btn-calcular:hover { background:#1b4332; color:#fff; }
-.info-box { background:#e9ecef; border-left:4px solid #2d6a4f; padding:10px; font-size:.85rem; margin-bottom:15px; }
-.color-picker-container { position:absolute; top:15px; right:20px; text-align:center; }
-#bgColorPicker { cursor:pointer; border:2px solid #fff; border-radius:5px; height:35px; width:50px; padding:0; }
-.btn-solo-actual { background:#d1e7dd; border:2px solid #198754; border-radius:8px; padding:15px; cursor:pointer; transition:all .2s; }
-.btn-solo-actual:hover { background:#badbcc; }
-.btn-solo-actual.active { background:#198754; color:#fff !important; }
-.btn-solo-actual.active .text-success, .btn-solo-actual.active .text-dark { color:#fff !important; }
-.detectado { background:#fff8d6 !important; border-color:#e0a800 !important; }
-#hoja { background:#fff; color:#000; padding:40px 45px; font-family:'Times New Roman',serif; font-size:12pt; line-height:1.5; border:1px solid #ddd; }
-#hoja h5 { font-weight:bold; text-align:center; text-decoration:underline; margin:25px 0; }
-#hoja{position:relative;overflow:hidden}
+:root{--v1:#0f3d2b;--v2:#1f6f4a;--ac:#22a06b;--oro:#fbbf24;--fondo:#eef3f0;--tinta:#1f2933}
+*{-webkit-tap-highlight-color:transparent}
+body{background:var(--fondo);background-image:radial-gradient(circle at 10% -10%,#d8eadf 0,transparent 45%),radial-gradient(circle at 100% 0,#e3efe8 0,transparent 40%);background-attachment:fixed;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--tinta);transition:background-color .3s}
+.header{background:linear-gradient(120deg,var(--v1) 0%,var(--v2) 100%);color:#fff;padding:26px 0 70px;position:relative;margin-bottom:-46px}
+.header .marca-logo{width:54px;height:54px;border-radius:16px;background:rgba(255,255,255,.14);display:inline-flex;align-items:center;justify-content:center;font-size:1.7rem;margin-bottom:8px}
+.header h2{font-weight:700;letter-spacing:-.3px;margin:0;font-size:1.7rem}
+.header .chip{display:inline-block;background:rgba(255,255,255,.16);border-radius:999px;padding:3px 14px;font-size:.85rem;margin-top:8px}
+.container{position:relative}
+.nav-menu{background:#fff;border-radius:16px;padding:8px;box-shadow:0 8px 24px rgba(15,61,43,.12);overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}
+.nav-menu .nav-link{color:var(--v1);font-weight:600;border-radius:11px;white-space:nowrap;padding:10px 16px;transition:all .15s}
+.nav-menu .nav-link:hover{background:#eaf5ef}
+.nav-menu .nav-link.active{background:linear-gradient(120deg,var(--v1),var(--v2));color:#fff;box-shadow:0 4px 12px rgba(15,61,43,.3)}
+.card-custom{border:1px solid rgba(15,61,43,.06);border-radius:18px;box-shadow:0 6px 22px rgba(15,61,43,.07);background:#fff}
+.section-title{color:var(--v1);font-weight:700;font-size:1.15rem;padding-bottom:10px;margin-bottom:18px;border-bottom:3px solid #e3efe8;position:relative}
+.section-title::after{content:"";position:absolute;left:0;bottom:-3px;width:60px;height:3px;background:var(--ac);border-radius:3px}
+.form-label{font-weight:600;font-size:.88rem;color:#3b4a43;margin-bottom:4px}
+.form-control,.form-select{border-radius:10px;border:1.5px solid #d5e0da;padding:.55rem .8rem}
+.form-control-sm,.form-select-sm{padding:.35rem .6rem}
+.form-control:focus,.form-select:focus{border-color:var(--ac);box-shadow:0 0 0 .22rem rgba(34,160,107,.18)}
+.form-check-input:checked{background-color:var(--v2);border-color:var(--v2)}
+.bg-light.border.rounded{background:#f5f9f7!important;border-color:#dde9e2!important;border-radius:12px!important}
+.btn-calcular{background:linear-gradient(120deg,var(--v2),var(--ac));color:#fff;font-weight:700;border:none;padding:13px 20px;font-size:1.05rem;width:100%;margin-top:12px;border-radius:12px;box-shadow:0 6px 16px rgba(34,160,107,.35);transition:transform .12s,box-shadow .12s}
+.btn-calcular:hover{color:#fff;transform:translateY(-1px);box-shadow:0 9px 20px rgba(34,160,107,.4)}
+.btn-calcular:active{transform:none}
+.btn{border-radius:10px;font-weight:600}
+.result-card{background:linear-gradient(150deg,#0f3d2b 0%,#1f6f4a 100%);color:#fff;position:relative;overflow:hidden}
+.result-card::before{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.06)}
+.result-card h3{font-size:1.25rem;font-weight:700;border-color:rgba(255,255,255,.2)!important}
+.ticket{background:#fff;border:none;border-left:5px solid var(--ac);border-radius:12px;padding:16px;margin-bottom:14px;color:#26332d;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.ticket-title{font-weight:700;color:var(--v1);border-bottom:1px dashed #cfdcd5;padding-bottom:8px;margin-bottom:10px;text-transform:uppercase;font-size:.85rem;letter-spacing:.4px}
+.total-amount{font-size:2.4rem;font-weight:800;color:var(--oro)!important;letter-spacing:-.5px;text-shadow:0 2px 6px rgba(0,0,0,.25)}
+.info-box{background:#eef6f1;border-left:4px solid var(--ac);border-radius:0 10px 10px 0;padding:12px;font-size:.85rem;margin-bottom:15px}
+.info-box.bg-warning{background:#fff4cc!important;border-color:#e0a800}
+.color-picker-container{position:absolute;top:16px;right:20px;text-align:center}
+.color-picker-container label{opacity:.85;font-size:.7rem}
+#bgColorPicker{cursor:pointer;border:2px solid rgba(255,255,255,.7);border-radius:10px;height:30px;width:44px;padding:0;background:none}
+.btn-solo-actual{background:#e3f4ea;border:2px solid var(--v2);border-radius:14px;padding:15px;cursor:pointer;transition:all .2s}
+.btn-solo-actual:hover{background:#d3eddc}
+.btn-solo-actual.active{background:var(--v2);color:#fff!important}
+.btn-solo-actual.active .text-success,.btn-solo-actual.active .text-dark{color:#fff!important}
+.detectado{background:#fff8d6!important;border-color:#e0a800!important}
+.alert{border-radius:14px;border:none}
+#hoja{background:#fff;color:#000;padding:44px 48px;font-family:'Times New Roman',serif;font-size:12pt;line-height:1.5;border:1px solid #dbe5df;border-radius:6px;box-shadow:0 10px 30px rgba(15,61,43,.12);position:relative;overflow:hidden}
+#hoja h5{font-weight:bold;text-align:center;text-decoration:underline;margin:25px 0}
 #hoja .marca{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:0;pointer-events:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #hoja .texto{position:relative;z-index:1}
-#hoja .firma { margin-top:80px; margin-left:auto; width:230px; border-top:1px solid #000; text-align:center; }
-#fotoPrevia { max-width:100%; max-height:220px; }
-@media print {
-  body * { visibility:hidden; }
-  #hoja, #hoja * { visibility:visible; }
-  #hoja { position:absolute; left:0; top:0; width:100%; border:none; padding:0; }
-  @page { size:A4; margin:20mm; }
+#hoja .firma{margin-top:80px;margin-left:auto;width:230px;border-top:1px solid #000;text-align:center}
+#fotoPrevia{max-width:100%;max-height:220px;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+details summary{cursor:pointer;color:var(--v2);font-weight:600}
+@media (max-width:767px){.header{padding-bottom:64px}.header h2{font-size:1.35rem}#hoja{padding:24px 20px}.total-amount{font-size:2rem}}
+@media print{
+  body *{visibility:hidden}
+  #hoja,#hoja *{visibility:visible}
+  #hoja{position:absolute;left:0;top:0;width:100%;border:none;padding:0;box-shadow:none;border-radius:0}
+  @page{size:A4;margin:20mm}
 }
 </style>
 </head>
 <body>
-<div class="header text-center mb-4">
-  <h2>Sistema Único de Liquidación Municipal <span id="anioTitulo">2026</span></h2>
-  <p class="mb-0">Municipalidad de Napenay | Autor: Jordan_Nichi</p>
+<div class="header text-center">
+  <div class="marca-logo">🧾</div>
+  <h2>Panel de gestión</h2>
+  <span class="chip">Ejercicio <span id="anioTitulo">2026</span></span>
   <div class="color-picker-container d-none d-md-block">
-    <label for="bgColorPicker" class="d-block small fw-bold text-white mb-1">Color de Fondo</label>
-    <input type="color" id="bgColorPicker" value="#f4f7f6" onchange="changeBgColor()">
+    <label for="bgColorPicker" class="d-block fw-bold text-white mb-1">Fondo</label>
+    <input type="color" id="bgColorPicker" value="#eef3f0" onchange="changeBgColor()">
   </div>
 </div>
 
 <div class="container">
-<ul class="nav nav-tabs mb-4" id="myTab" role="tablist">
+<ul class="nav nav-pills nav-menu gap-1 mb-4" id="myTab" role="tablist">
   <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#inmobiliario" type="button">🏠 Inmobiliario y ABL</button></li>
   <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#patentes" type="button">🚗 Patentes</button></li>
   <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#comercio" type="button">🏪 Comercio</button></li>
