@@ -60,6 +60,7 @@ body{background:var(--fondo);background-image:radial-gradient(circle at 10% -10%
 #hoja h5{font-weight:bold;text-align:center;text-decoration:underline;margin:25px 0}
 #hoja .marca{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:0;pointer-events:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #hoja .texto{position:relative;z-index:1}
+#hoja .marca-texto{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-52deg);white-space:nowrap;font-family:Arial,Helvetica,sans-serif;font-weight:bold;z-index:0;pointer-events:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #hoja .firma{margin-top:80px;margin-left:auto;width:230px;border-top:1px solid #000;text-align:center}
 #fotoPrevia{max-width:100%;max-height:220px;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,.15)}
 details summary{cursor:pointer;color:var(--v2);font-weight:600}
@@ -293,6 +294,14 @@ details summary{cursor:pointer;color:var(--v2);font-weight:600}
         <button class="btn btn-outline-danger w-100 mt-2" onclick="quitarMarca()">Quitar marca de agua</button></div>
       <div class="col-md-4"><label class="form-label small mb-0">Intensidad (<span id="lblOp">15</span>%)</label><input type="range" class="form-range" min="3" max="60" value="15" id="marcaOp" oninput="ajustarMarca()">
         <label class="form-label small mb-0">Tamaño (<span id="lblTam">60</span>% del ancho)</label><input type="range" class="form-range" min="20" max="100" value="60" id="marcaTam" oninput="ajustarMarca()"></div>
+      <div class="col-12"><hr class="my-1"></div>
+      <div class="col-md-4"><label class="btn btn-outline-primary w-100 mb-0">Subir logo del encabezado<input type="file" accept="image/*" class="d-none" onchange="subirLogo(this)"></label>
+        <button class="btn btn-outline-danger w-100 mt-2" onclick="quitarLogo()">Quitar logo</button></div>
+      <div class="col-md-4 text-center"><img id="logoPrev" class="d-none" style="max-height:90px"><div class="small text-muted">Sale arriba en el Libre Deuda y Baja</div></div>
+      <div class="col-md-4"><label class="form-label small mb-0">Texto de marca de agua (diagonal)</label><input class="form-control form-control-sm" id="marcaTexto" placeholder="Ej.: nombre del municipio" oninput="ajustarTexto()"></div>
+      <div class="col-12"><hr class="my-1"></div>
+    </div>
+    <div class="row g-3 align-items-center">
       <div class="col-md-4 text-center"><img id="marcaPrev" class="d-none" style="max-width:100%;max-height:120px"><div id="marcaSin" class="text-muted small">Sin marca de agua. Se guarda sola en este navegador.</div></div>
     </div>
   </div>
@@ -669,6 +678,7 @@ function armarFormDoc(){
   if(t==='legalidad') $('d_sinDeuda').checked = false;
   if(t==='comercial') $('d_domicilio').value = 'PLANTA URBANA - NAPENAY';
   $('btnAPatentes').classList.toggle('d-none', t!=='vehiculo');
+  if(t==='vehiculo' && !(datosDoc.vehiculo)) $('d_baja').checked = true;
   llenar(datosDoc[t]||{}, false);
   pintarHoja();
 }
@@ -706,10 +716,19 @@ function textoHoja(){
   const cierre = `<p style="text-align:justify">------A pedido de la parte interesada y al solo efecto de ser presentada ante las Autoridades Competentes que así lo requieran, se firma y sella la presente en la Municipalidad de Napenay, Departamento Independencia, Provincia del Chaco, a los ${fecha}.----------/</p><div class="firma">Firma y sello</div>`;
   const lista = pares => '<p>'+pares.map(([a,b])=>`<b>${a}:</b> ${b}`).join('<br>')+'</p>';
   const t = $('docTipo').value;
-  if(t==='vehiculo') return `<div>${enc}</div><h5>LIBRE DEUDA ${v.baja?'Y BAJA ':''}MUNICIPAL</h5>
-    <p style="text-align:justify">---------La Autoridad Municipal que suscribe deja CONSTANCIA que el VEHÍCULO que más abajo se detalla se encuentra LIBRE DE DEUDA del REGISTRO DE PATENTE MUNICIPAL, con PAGO TOTAL HASTA EL ${val('pagoHasta')}.</p>`+
-    lista([['MARCA',val('marca')],['MODELO',val('modelo')],['TIPO',val('tipo')],['AÑO',val('anio')],['MOTOR',val('motor')],['CHASIS',val('chasis')],['DOMINIO',val('dominio')],['TITULAR',val('titular')],['DNI',val('dni')]])+
-    (v.baja?'<p>Conste que el vehículo:<br><b>HA SIDO DADO DE BAJA DEL REGISTRO DE PATENTAMIENTO DE ESTE MUNICIPIO</b></p>':'')+cierre;
+  if(t==='vehiculo'){
+    const anioL = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+    const f2 = `${h.getDate()} días del mes de ${MESES[h.getMonth()]} de ${anioL(h.getFullYear())}`;
+    const par = (a,b) => `<b><u>${a}:</u></b> ${b}<br>`;
+    const logo = LOGO ? `<div style="text-align:center"><img src="${LOGO}" style="height:75px"></div>` : '';
+    return `${logo}<div style="text-align:center;font-weight:bold;font-size:10pt;line-height:1.35;margin-top:6px">Departamento Independencia<br>Provincia del Chaco.<br>Municipalidad de Napenay</div>
+    <div style="border-top:2px solid #1f3fbf;border-bottom:2px solid #1f3fbf;height:6px;margin:14px 0 0"></div>
+    <h5 style="margin:26px 0 22px">LIBRE DEUDA ${v.baja?'Y BAJA ':''}MUNICIPAL</h5>
+    <p style="text-align:justify">---------La Autoridad Municipal que suscribe deja CONSTANCIA que el VEHICULO que más abajo se detalla se encuentra LIBRE DE DEUDA del REGISTRO DE PATENTE MUNICIPAL, con PAGO TOTAL HASTA EL ${val('pagoHasta')}.</p>
+    <p style="margin-top:22px">${par('MARCA',val('marca'))}${par('MODELO',val('modelo'))}${par('TIPO',val('tipo'))}${par('AÑO',val('anio'))}${par('MOTOR',val('motor'))}${par('CHASIS',val('chasis'))}${par('DOMINIO',val('dominio'))}${par('TITULAR',val('titular'))}${par('DNI',val('dni'))}</p>
+    ${v.baja?'<p style="margin-top:40px"><b><u>Conste que el vehículo:</u></b></p><p style="text-align:center;font-size:10pt">HA SIDO DADO DE BAJA DEL REGISTRO DE PATENTAMIENTO DE ESTE MUNICIPIO</p>':''}
+    <p style="text-align:justify;margin-top:30px">------A pedido de la parte interesada y al solo efecto de ser presentada ante las Autoridades Competentes que así lo requieran, se firma y sella la misma en la Municipalidad de Napenay, Departamento Independencia, Provincia del Chaco, a los ${f2}.----------------------/</p>`;
+  }
   if(t==='legalidad') return `<div>${enc}</div><h5>CONSTANCIA DE LEGALIDAD<br>REGISTRO DE CONDUCTOR</h5>
     <p style="text-align:justify">---------La autoridad municipal que suscribe <b>CERTIFICA</b> la <b>AUTENTICIDAD Y LEGALIDAD</b> del <b>REGISTRO DE CONDUCIR</b>, otorgado a <b>${val('titular')}</b>; DNI N.º <b>${val('dni')}</b>${v.sinDeuda?' y se deja <b>CONSTANCIA</b> que no adeuda impuestos y que no posee infracciones de tránsito dentro del ejido':''}.</p>`+
     lista([['N.º REGISTRO',val('registro')],['CATEGORÍA',val('categoria')+(v.categoria==='GENERAL'?' (Habilita para conducir toda clase de vehículos, motos, camiones, furgones, tractores, máquinas agrícolas, ambulancias y similares. Y los indicados en la categoría “B”)':'')],['OTORGADO',val('otorgado')],['VENCE',val('vence')],['CON HABILITACIÓN ANUAL HASTA EL DÍA',val('habilitado')]])+cierre;
@@ -719,14 +738,28 @@ function textoHoja(){
     lista([...(v.atrasados?[[`IMPUESTO COMERCIAL ATRASADO ${v.atrasadosDet?'AÑOS '+v.atrasadosDet:''}`,'$ '+v.atrasados]]:[]),[`IMPUESTO COMERCIAL ${h.getFullYear()}`,'$ '+val('actual')]])+
     '<p>SE DEJA CONSTANCIA EL PAGO DE IMPUESTOS AL DÍA DE LA FECHA.</p>'+cierre;
 }
-let MARCA = {img:'',op:15,tam:60};
+let MARCA = {img:'',op:15,tam:60,texto:''};
+let LOGO = ''; try{ LOGO = localStorage.getItem('pg_logo')||''; }catch(e){}
 try{ Object.assign(MARCA, JSON.parse(localStorage.getItem('napenay_marca')||'{}')); }catch(e){}
 function pintarHoja(){
-  const m = MARCA.img ? `<img class="marca" src="${MARCA.img}" style="opacity:${MARCA.op/100};width:${MARCA.tam}%">` : '';
+  const mt = MARCA.texto ? `<div class="marca-texto" style="font-size:${Math.round(MARCA.tam/60*36)}pt;color:rgba(0,0,0,${MARCA.op/100})">${esc(MARCA.texto.toUpperCase())}</div>` : '';
+  const m = mt + (MARCA.img ? `<img class="marca" src="${MARCA.img}" style="opacity:${MARCA.op/100};width:${MARCA.tam}%">` : '');
   $('hoja').innerHTML = m + '<div class="texto">'+textoHoja()+'</div>';
 }
 function guardarMarca(){ try{ localStorage.setItem('napenay_marca',JSON.stringify(MARCA)); }catch(e){ alert('Este navegador no deja guardar la marca de agua; se usa hasta que cierres la página.'); } }
+function ajustarTexto(){ MARCA.texto = $('marcaTexto').value; guardarMarca(); pintarHoja(); }
+async function subirLogo(inp){
+  const f=inp.files[0]; if(!f) return; inp.value='';
+  try{
+    const im = await createImageBitmap(f), k = Math.min(1,500/Math.max(im.width,im.height));
+    const c = document.createElement('canvas'); c.width=im.width*k; c.height=im.height*k; c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    LOGO = c.toDataURL('image/png'); try{ localStorage.setItem('pg_logo',LOGO); }catch(e){ alert('Este navegador no deja guardar el logo; se usa hasta que cierres la página.'); }
+    pintarMarcaCfg();
+  }catch(e){ alert('No pude abrir esa imagen.'); }
+}
+function quitarLogo(){ LOGO=''; try{ localStorage.removeItem('pg_logo'); }catch(e){} pintarMarcaCfg(); }
 function pintarMarcaCfg(){
+  $('marcaTexto').value = MARCA.texto||''; $('logoPrev').src = LOGO; $('logoPrev').classList.toggle('d-none',!LOGO);
   $('marcaOp').value=MARCA.op; $('marcaTam').value=MARCA.tam; $('lblOp').textContent=MARCA.op; $('lblTam').textContent=MARCA.tam;
   $('marcaPrev').src=MARCA.img; $('marcaPrev').classList.toggle('d-none',!MARCA.img); $('marcaSin').classList.toggle('d-none',!!MARCA.img);
   pintarHoja();
