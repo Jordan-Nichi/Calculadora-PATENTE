@@ -337,8 +337,8 @@ camioneta:{categorias:["DESDE 1500 A 2250 KGS","DE 2251 A 3500","DE 3501 A 4500 
 const RUBROS = [["A","Super Mercados",75000],["B","Mini Mercados",65000],["C","Venta de Bebidas, golosinas, Kiosco",20000],["D","Acopiadores de algodón en Bruto",200000],["E","Acopiadores de cereales y oleaginosas",200000],["F","Aserraderos",150000],["G","Bares/Carrito Bar",30000],["H","Bazar, ventas artículos hogar",25000],["I","Boutiques, Tiendas, Zapaterías",30000],["J","Carnicerías y Embutidos",180000],["K","Carpinterías",45000],["L","Comedores, Heladerías",40000],["M","Cooperativas",45000],["N","Elaboración Alimentos",25000],["O","Panificados, Pastelerías",35000],["P","Pollos y Avícolas",35000],["Q","Empresas Constructoras",100000],["R","Fábrica de Sodas",25000],["S","Farmacia y Perfumería",45000],["T","Gomería y Vulcanización",40000],["U","Informática, Celulares",35000],["V","Jugueterías",30000],["W","Librerías, fotocopias",32000],["X","Ladrillarías",85000],["Y","Opticas",45000],["Z","Peluquerías, Estética",30000],["Al","Agencias Quinielas",50000],["B1","Sub-agencias Quinielas",30000],["C1","Estudios Jurídicos/Contables",42000],["D1","Herrería, Tornerías",50000],["El","Taller Mecánico",55000],["F1","Taller Chapa y Pintura",60000],["G1","Taller Bicicletas/Motos",29000],["H1","Estación de Servicios",200000],["II","Venta Nafta/Lubricantes",45000],["J1","Materiales Construcción/Ferretería",75000],["K1","Frutas y Verduras",25000],["L1","Taller de Zapatos",22000],["M1","Comercios Zona Rural",20000],["N1","Salones Fiesta",70000],["01","Electrodomésticos/Muebles",60000],["P1","Locales Bailables",75000],["Q1","Lavaderos Vehículos",35000],["R1","Inmobiliarias",100000],["S1","Artículos Limpieza",21000],["T1","Artesanías",13000],["Ul","Academias Privadas",30000],["VI","Plantas Recicladoras",65000],["W1","Servicios Fúnebres",72000],["Y1","Consultorios Médicos",48000],["Z2","Servicios Postal",35000],["A2","Hoteles y Hospedajes",75000],["B2","Venta Maquinarias",140000],["C2","Gimnasios",45000],["D2","Viveros",25000],["E2","Repostería",25000],["F2","Servicio Katering",40000],["G2","Quincho-Piscina",100000]];
 // ============ CONFIGURACIÓN ============
 const ORIGINAL = {
-  ejercicio:2027, recargoPct:1, prescripcion:5,
-  inmo:{u1:6000,u2:7000,a1:8000,a2:9000,quintas:[20000,25000,30000,35000,40000,45000,50000,55000,60000,65000,70000],baldioPct:150,baldioMin:10000,abl:12000,oficina:4000},
+  ejercicio:2027, montosVer:1, recargoPct:1, prescripcion:5,
+  inmo:{u1:7000,u2:8000,a1:9000,a2:10000,quintas:[25000,30000,35000,40000,45000,50000,55000,60000,65000,70000,75000],baldioPct:150,baldioMin:10000,abl:12000,oficina:4000},
   pat:{oficina:5000,inscripcionPct:10,libre:6000,baja:5000,km:[100,75,50,40,20,0]},
   com:{alta1:25000,alta2:15000,libNueva:20000,libRenov:10000,rubros:RUBROS.map(r=>r[2])},
   cem:{limpieza:5000,nicho:45000,oficina:4000,vencMes:4},
@@ -354,7 +354,9 @@ function mezclar(base, extra){
   return typeof extra==='number' && isFinite(extra) ? extra : base;
 }
 let CFG = copia(ORIGINAL);
-try { const g = localStorage.getItem(CLAVE); if(g) CFG = mezclar(ORIGINAL, JSON.parse(g)); } catch(e){}
+try { const g = localStorage.getItem(CLAVE); if(g){ const j = JSON.parse(g); CFG = mezclar(ORIGINAL, j);
+  // Ordenanza Impositiva 2027: actualiza los importes inmobiliarios guardados antes (una sola vez)
+  if(j.montosVer !== ORIGINAL.montosVer){ const o = copia(ORIGINAL.inmo); for(const k of ['u1','u2','a1','a2','quintas']) CFG.inmo[k] = o[k]; CFG.montosVer = ORIGINAL.montosVer; try{ localStorage.setItem(CLAVE, JSON.stringify(CFG)); }catch(e){} } } } catch(e){}
 let BORRADOR = copia(CFG);
 
 const fmt = new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS'});
