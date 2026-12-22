@@ -67,9 +67,11 @@ body{background:var(--fondo);background-image:radial-gradient(circle at 10% -10%
 details summary{cursor:pointer;color:var(--v2);font-weight:600}
 @media (max-width:767px){.header{padding-bottom:64px}.header h2{font-size:1.35rem}#hoja{padding:24px 20px}.total-amount{font-size:2rem}}
 @media print{
-  body *{visibility:hidden}
-  #hoja,#hoja *{visibility:visible}
-  #hoja{position:absolute;left:0;top:0;width:100%;border:none;padding:0;box-shadow:none;border-radius:0}
+  body{background:#fff!important}
+  .header,.nav-menu,#documentos .col-lg-5,#documentos .d-flex.gap-2.mt-3,#config,#inmobiliario,#patentes,#comercio,#cementerio{display:none!important}
+  .container,.tab-content,.tab-pane,.row,.col-lg-7{position:static!important;display:block!important;padding:0!important;margin:0!important;max-width:none!important;width:auto!important;opacity:1!important}
+  #hoja{position:static;width:100%;border:none;padding:0;box-shadow:none;border-radius:0;overflow:visible}
+  #hoja .marca,#hoja .marca-texto{position:fixed}
   @page{size:A4;margin:20mm}
 }
 </style>
