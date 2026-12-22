@@ -335,13 +335,15 @@ camioneta:{categorias:["DESDE 1500 A 2250 KGS","DE 2251 A 3500","DE 3501 A 4500 
 const RUBROS = [["A","Super Mercados",75000],["B","Mini Mercados",65000],["C","Venta de Bebidas, golosinas, Kiosco",20000],["D","Acopiadores de algodón en Bruto",200000],["E","Acopiadores de cereales y oleaginosas",200000],["F","Aserraderos",150000],["G","Bares/Carrito Bar",30000],["H","Bazar, ventas artículos hogar",25000],["I","Boutiques, Tiendas, Zapaterías",30000],["J","Carnicerías y Embutidos",180000],["K","Carpinterías",45000],["L","Comedores, Heladerías",40000],["M","Cooperativas",45000],["N","Elaboración Alimentos",25000],["O","Panificados, Pastelerías",35000],["P","Pollos y Avícolas",35000],["Q","Empresas Constructoras",100000],["R","Fábrica de Sodas",25000],["S","Farmacia y Perfumería",45000],["T","Gomería y Vulcanización",40000],["U","Informática, Celulares",35000],["V","Jugueterías",30000],["W","Librerías, fotocopias",32000],["X","Ladrillarías",85000],["Y","Opticas",45000],["Z","Peluquerías, Estética",30000],["Al","Agencias Quinielas",50000],["B1","Sub-agencias Quinielas",30000],["C1","Estudios Jurídicos/Contables",42000],["D1","Herrería, Tornerías",50000],["El","Taller Mecánico",55000],["F1","Taller Chapa y Pintura",60000],["G1","Taller Bicicletas/Motos",29000],["H1","Estación de Servicios",200000],["II","Venta Nafta/Lubricantes",45000],["J1","Materiales Construcción/Ferretería",75000],["K1","Frutas y Verduras",25000],["L1","Taller de Zapatos",22000],["M1","Comercios Zona Rural",20000],["N1","Salones Fiesta",70000],["01","Electrodomésticos/Muebles",60000],["P1","Locales Bailables",75000],["Q1","Lavaderos Vehículos",35000],["R1","Inmobiliarias",100000],["S1","Artículos Limpieza",21000],["T1","Artesanías",13000],["Ul","Academias Privadas",30000],["VI","Plantas Recicladoras",65000],["W1","Servicios Fúnebres",72000],["Y1","Consultorios Médicos",48000],["Z2","Servicios Postal",35000],["A2","Hoteles y Hospedajes",75000],["B2","Venta Maquinarias",140000],["C2","Gimnasios",45000],["D2","Viveros",25000],["E2","Repostería",25000],["F2","Servicio Katering",40000],["G2","Quincho-Piscina",100000]];
 // ============ CONFIGURACIÓN ============
 const ORIGINAL = {
-  recargoPct:1, prescripcion:5,
+  ejercicio:2027, recargoPct:1, prescripcion:5,
   inmo:{u1:6000,u2:7000,a1:8000,a2:9000,quintas:[20000,25000,30000,35000,40000,45000,50000,55000,60000,65000,70000],baldioPct:150,baldioMin:10000,abl:12000,oficina:4000},
   pat:{oficina:5000,inscripcionPct:10,libre:6000,baja:5000,km:[100,75,50,40,20,0]},
   com:{alta1:25000,alta2:15000,libNueva:20000,libRenov:10000,rubros:RUBROS.map(r=>r[2])},
   cem:{limpieza:5000,nicho:45000,oficina:4000,vencMes:4},
   tablas:{automovil:bdPat.automovil.datos,motocicleta:bdPat.motocicleta.datos,camioneta:bdPat.camioneta.datos}
 };
+// Ejercicio 2027: los montos se mantienen, la fila 2027 de cada tabla copia la de 2026
+for(const t of Object.values(ORIGINAL.tablas)) if(!t[2027]) t[2027] = t[2026].slice();
 const copia = o => JSON.parse(JSON.stringify(o));
 const CLAVE = 'napenay_config_v1';
 function mezclar(base, extra){
@@ -362,9 +364,19 @@ const ticket = (titulo,cuerpo) => `<div class="ticket"><div class="ticket-title"
 const totalFila = (t,v) => fila(t,fmt.format(v),'mt-2 pt-2 border-top fw-bold text-success fs-5');
 function changeBgColor(){ document.body.style.backgroundColor = $('bgColorPicker').value; }
 
-const today = new Date(), mesHoy = today.getMonth()+1, anioHoy = today.getFullYear();
-for(const p of ['inmo','pat','com','cem']){ $(p+'MesPago').value=mesHoy; $(p+'AnioPago').value=anioHoy; }
-$('anioTitulo').textContent = anioHoy;
+const today = new Date(), mesHoy = today.getMonth()+1, anioCal = today.getFullYear();
+const ejercicio = () => parseInt(CFG.ejercicio) || anioCal;
+let anioHoy = ejercicio();   // año que se está cobrando
+// si se cobra por adelantado (ejercicio mayor al año del calendario) no hay meses de mora todavía
+const mesDefecto = () => anioCal < ejercicio() ? 0 : mesHoy;
+const nint = (id,def) => { const v = parseInt($(id).value); return isNaN(v) ? def : v; };
+function fechasPorDefecto(){
+  anioHoy = ejercicio();
+  for(const p of ['inmo','pat','com','cem']){ $(p+'MesPago').value=mesDefecto(); $(p+'AnioPago').value=anioHoy; }
+  $('patAnioUltimoPagoOtro').value = anioHoy-5;
+  $('anioTitulo').textContent = anioHoy;
+}
+fechasPorDefecto();
 
 function aplicarConfig(){
   document.querySelectorAll('[data-cfg]').forEach(e=>{ const v=leer(CFG,e.dataset.cfg); e.textContent = e.hasAttribute('data-num') ? v : fmt.format(v); });
@@ -394,7 +406,7 @@ function topeDeuda(input, desde, anioActual){
 function calcInmobiliario(){
   const c = CFG.inmo, p = CFG.recargoPct;
   const tipo = $('inmoTipo').value;
-  const mesActual = parseInt($('inmoMesPago').value)||1;
+  const mesActual = nint('inmoMesPago',0);
   const anioActual = parseInt($('inmoAnioPago').value)||anioHoy;
   let desde = parseInt($('inmoDeudaDesde').value)||anioActual;
   const cobraOficina = $('inmoOficina').checked, cobraAbl = $('inmoAbl').checked;
@@ -470,7 +482,7 @@ function toggleSoloActual(forzar){
 function actualizarMesesMora(){
   const mesLD = parseInt($('patMesUltimoPagoOtro').value)||1;
   const anioLD = parseInt($('patAnioUltimoPagoOtro').value)||anioHoy-CFG.prescripcion;
-  const mes = parseInt($('patMesPago').value)||1;
+  const mes = nint('patMesPago',0);
   const anio = parseInt($('patAnioPago').value)||anioHoy;
   const tope = CFG.prescripcion;
   const total = anio-anioLD>=tope ? tope*12+mes : (anio-anioLD)*12 - mesLD + mes;
@@ -480,7 +492,7 @@ function calcPatentes(){
   const c = CFG.pat, p = CFG.recargoPct;
   const tipo = $('patTipo').value;
   const modelo = parseInt($('patAnio').value);
-  const mes = parseInt($('patMesPago').value), anio = parseInt($('patAnioPago').value);
+  const mes = nint('patMesPago',0), anio = parseInt($('patAnioPago').value)||anioHoy;
   const tr = is0KM ? '0km' : $('patTramite').value;
   if(!tipo || !modelo){ alert("Complete tipo y año de vehículo"); return; }
   let base = 0;
@@ -576,7 +588,7 @@ function calcCementerio(){
   const conOf = v => v + (of?c.oficina:0);
   if($('cemLimpieza').checked){
     const desde = parseInt($('cemDeudaDesde').value)||anioHoy;
-    const mes = parseInt($('cemMesPago').value)||1, anio = parseInt($('cemAnioPago').value)||anioHoy;
+    const mes = nint('cemMesPago',0), anio = parseInt($('cemAnioPago').value)||anioHoy;
     const hasta = anio-1;
     if(desde<=hasta){
       const n = hasta-desde+1, deuda = c.limpieza*n, meses = n*12, rec = deuda*meses*p/100, total = conOf(deuda+rec);
@@ -602,7 +614,7 @@ function calcCementerio(){
 
 // ============ PANTALLA DE CONFIGURACIÓN ============
 const GRUPOS = [
- ['General',[['recargoPct','Recargo por mora (% mensual)'],['prescripcion','Prescripción (años máximos de deuda)']]],
+ ['General',[['ejercicio','Año de cobro (ejercicio)'],['recargoPct','Recargo por mora (% mensual)'],['prescripcion','Prescripción (años máximos de deuda)']]],
  ['Patentes',[['pat.oficina','Derecho de oficina (alta/cobro)'],['pat.inscripcionPct','Inscripción (% de la base)'],['pat.libre','Certificado libre gravamen'],['pat.baja','Derecho de oficina de baja'],
    ['pat.km.0','0KM Ene-Mar (% que paga)'],['pat.km.1','0KM Abr-Jun (%)'],['pat.km.2','0KM Jul-Ago (%)'],['pat.km.3','0KM Sep-Oct (%)'],['pat.km.4','0KM Nov-20 Dic (%)'],['pat.km.5','0KM 21-31 Dic (%)']]],
  ['Inmobiliario y ABL',[['inmo.u1','Tierra hasta 1000 m²'],['inmo.u2','Tierra más de 1000 m²'],['inmo.a1','Asfalto hasta 1000 m²'],['inmo.a2','Asfalto más de 1000 m²'],['inmo.baldioPct','Baldío (% recargo)'],['inmo.baldioMin','Baldío (mínimo $)'],['inmo.abl','Tasas ABL anual'],['inmo.oficina','Derecho de oficina'],
@@ -635,7 +647,7 @@ function agregarAnio(){
 $('config').addEventListener('input', e=>{ const r=e.target.dataset.ruta; if(r && e.target.value!=='') poner(BORRADOR,r,parseFloat(e.target.value)); });
 function avisar(t){ $('cfgAviso').textContent=t; $('cfgAviso').classList.remove('d-none'); window.scrollTo({top:0,behavior:'smooth'}); }
 function limpiarRecibos(){ for(const p of ['inmo','pat','com','cem']){ $(p+'TicketsContainer').innerHTML=''; $(p+'TotalGeneral').innerText='$ 0.00'; } }
-function activar(){ CFG = copia(BORRADOR); aplicarConfig(); loadCategoriasPat(); actualizarMesesMora(); limpiarRecibos(); }
+function activar(){ CFG = copia(BORRADOR); fechasPorDefecto(); aplicarConfig(); loadCategoriasPat(); actualizarMesesMora(); limpiarRecibos(); }
 function guardarConfig(){
   activar();
   try{ localStorage.setItem(CLAVE, JSON.stringify(CFG)); avisar('Cambios guardados. Ya se usan en los cálculos.'); }
@@ -736,7 +748,7 @@ function textoHoja(){
   return `${enc}<h5 style="margin:26px 0 22px">CONSTANCIA DE LIBRE DEUDA COMERCIAL</h5>
     <p style="text-align:justify">---------La autoridad municipal que suscribe CERTIFICA que el contribuyente que más abajo se detalla, NO REGISTRA DEUDA alguna a la fecha de emisión de la presente, en concepto de IMPUESTOS COMERCIALES correspondiente a esta Municipalidad.</p><p style="margin-top:18px"><b><u>Datos del Contribuyente</u></b></p>`+
     lista([['TITULAR',val('titular')],['DNI N.º',val('dni')],['DOMICILIO',val('domicilio')]])+
-    lista([...(v.atrasados?[[`IMPUESTO COMERCIAL ATRASADO ${v.atrasadosDet?'AÑOS '+v.atrasadosDet:''}`,'$ '+v.atrasados]]:[]),[`IMPUESTO COMERCIAL ${h.getFullYear()}`,'$ '+val('actual')]])+
+    lista([...(v.atrasados?[[`IMPUESTO COMERCIAL ATRASADO ${v.atrasadosDet?'AÑOS '+v.atrasadosDet:''}`,'$ '+v.atrasados]]:[]),[`IMPUESTO COMERCIAL ${anioHoy}`,'$ '+val('actual')]])+
     '<p>SE DEJA CONSTANCIA EL PAGO DE IMPUESTOS AL DÍA DE LA FECHA.</p>'+cierre;
 }
 let MARCA = {img:'',op:15,tam:60,texto:''};
