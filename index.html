@@ -66,13 +66,51 @@ body{background:var(--fondo);background-image:radial-gradient(circle at 10% -10%
 #fotoPrevia{max-width:100%;max-height:220px;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,.15)}
 details summary{cursor:pointer;color:var(--v2);font-weight:600}
 @media (max-width:767px){.header{padding-bottom:64px}.header h2{font-size:1.35rem}#hoja{padding:24px 20px}.total-amount{font-size:2rem}}
+
+.rec-wrap{margin-bottom:22px}
+.rec-cap{font-weight:700;color:var(--v1);margin:4px 2px}
+.rec{background:#fdf1f4;color:#111;border:2px solid #222;padding:14px 16px 10px;max-width:760px;margin:0 auto;font-family:Arial,Helvetica,sans-serif;font-size:11.5px;position:relative}
+.rec .ln{display:flex;align-items:baseline;gap:5px;margin:3px 0;white-space:nowrap}
+.rec .ln span{flex:0 0 auto}
+.rec .hw{border:0;border-bottom:1px solid #222;background:transparent;font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive;font-size:12.5px;color:#1b3db5;min-width:0;padding:0 2px;outline:none;width:100%}
+.rec .hw:focus{background:#fff8c9}
+.rec .hw.a{width:34px;text-align:center}.rec .hw.c{width:46px}.rec .hw.d{width:46px;text-align:center}.rec .hw.m{width:150px}.rec .hw.nro{width:110px}
+.rec-top{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
+.rec-logo{width:64px;min-height:50px}.rec-logo img{max-width:64px;max-height:64px}
+.rec-tit{flex:1;font-size:12px;line-height:1.15}.rec-tit b{font-size:15px}.rec-tit span{font-size:10px;font-weight:700}
+.rec-nro{font-weight:700;font-size:14px;display:flex;align-items:baseline;gap:4px}
+.rec-cab{display:grid;grid-template-columns:1fr 140px;background:#bdb8bb;border:1px solid #222;border-bottom:0;font-weight:700;letter-spacing:3px;text-align:center;margin-top:8px;padding:2px 0}
+.rec .rr{display:grid;grid-template-columns:1fr 140px;border-top:1px solid #222;border-left:1px solid #222;border-right:1px solid #222}
+.rec .rl{padding:2px 4px;border-right:1px solid #222}
+.rec .ri{padding:2px 4px;display:flex;align-items:flex-end}
+.rec .rs{border-left:1px solid #222;border-right:1px solid #222;border-top:1px solid #222;font-weight:700;text-decoration:underline;padding:2px 4px;font-size:11.5px}
+.rec .rr.tot{border-bottom:1px solid #222;border-top:2px solid #222}
+.rec .rr.tot .ri{justify-content:flex-end;gap:5px;align-items:baseline;font-size:13px;white-space:nowrap}.rec .rr.tot .imp{width:110px}
+.rec .imp{text-align:right;border:0;font-size:13px}
+.rec-pie{display:flex;align-items:baseline;gap:6px;margin-top:12px}
+.rec-pie .sp{flex:1}.rec-pie .firma{border-top:1px solid #222;width:170px;text-align:center;font-weight:700;font-size:10px;padding-top:2px;margin-top:26px}
+.rec-vto{margin-top:4px;font-size:11.5px;display:flex;align-items:baseline;gap:4px}
+@media (max-width:767px){.rec{font-size:10px;padding:8px}.rec .ln{flex-wrap:wrap;white-space:normal}.rec-cab,.rec .rr{grid-template-columns:1fr 96px}}
 @media print{
   body{background:#fff!important}
-  .header,.nav-menu,#documentos .col-lg-5,#documentos .d-flex.gap-2.mt-3,#config,#inmobiliario,#patentes,#comercio,#cementerio{display:none!important}
-  .container,.tab-content,.tab-pane,.row,.col-lg-7{position:static!important;display:block!important;padding:0!important;margin:0!important;max-width:none!important;width:auto!important;opacity:1!important}
+  .header,.nav-menu,.no-print{display:none!important}
+  .tab-pane{display:none!important}
+  body:not(.pr-rec) #documentos{display:block!important}
+  body.pr-rec #recibos{display:block!important}
+  #documentos .col-lg-5,#documentos .d-flex.gap-2.mt-3{display:none!important}
+  .container,.tab-content,#documentos,#documentos .row,#documentos .col-lg-7,#recibos{position:static!important;padding:0!important;margin:0!important;max-width:none!important;width:auto!important;opacity:1!important}
+  #documentos .row{display:block!important}
   #hoja{position:static;width:100%;border:none;padding:0;box-shadow:none;border-radius:0;overflow:visible}
   #hoja .marca,#hoja .marca-texto{position:fixed}
-  @page{size:A4;margin:20mm}
+  body.pr-rec .rec-wrap{page-break-after:always;margin:0}
+  body.pr-rec .rec{background:#fff;max-width:none;border:2px solid #000;font-size:10px;padding:8px 10px}
+  body.pr-rec .rec .ln{margin:0}
+  body.pr-rec .rec .hw{font-size:11px;line-height:1.05;padding:0 2px}
+  body.pr-rec .rec .rl{padding:1px 4px}
+  body.pr-rec .rec .imp{font-size:11px}
+  body.pr-rec .rec .rec-pie{margin-top:6px}
+  body.pr-rec .rec .firma{margin-top:14px}
+  @page{size:A4;margin:12mm 14mm}
 }
 </style>
 </head>
@@ -93,6 +131,7 @@ details summary{cursor:pointer;color:var(--v2);font-weight:600}
   <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#patentes" type="button">🚗 Patentes</button></li>
   <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#comercio" type="button">🏪 Comercio</button></li>
   <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#cementerio" type="button">🪦 Cementerio</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#recibos" type="button">🧾 Recibos</button></li>
   <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#documentos" type="button">📷 Constancias</button></li>
   <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#config" type="button">⚙️ Configuración</button></li>
 </ul>
@@ -144,6 +183,7 @@ details summary{cursor:pointer;color:var(--v2);font-weight:600}
     <h3 class="mb-3 text-center border-bottom pb-2">Recibo - Inmobiliario</h3>
     <div id="inmoTicketsContainer" style="overflow-y:auto;flex-grow:1;"></div>
     <div class="mt-3 pt-3 text-center border-top"><span class="d-block mb-1 fs-5">TOTAL INMOBILIARIO</span><div class="total-amount text-warning" id="inmoTotalGeneral">$ 0.00</div></div>
+    <button class="btn btn-light w-100 mt-3 fw-bold" onclick="verRecibos('inmo')">🧾 Armar recibo(s) para rellenar</button>
   </div></div>
 </div></div>
 
@@ -202,6 +242,7 @@ details summary{cursor:pointer;color:var(--v2);font-weight:600}
     <h3 class="mb-3 text-center border-bottom pb-2">Recibos - Automotor</h3>
     <div id="patTicketsContainer" style="overflow-y:auto;flex-grow:1;"></div>
     <div class="mt-3 pt-3 text-center border-top"><span class="d-block mb-1 fs-5">TOTAL A PAGAR</span><div class="total-amount text-warning" id="patTotalGeneral">$ 0.00</div></div>
+    <button class="btn btn-light w-100 mt-3 fw-bold" onclick="verRecibos('pat')">🧾 Armar recibo(s) para rellenar</button>
   </div></div>
 </div></div>
 
@@ -227,6 +268,7 @@ details summary{cursor:pointer;color:var(--v2);font-weight:600}
     <h3 class="mb-3 text-center border-bottom pb-2">Liquidación - Comercio</h3>
     <div id="comTicketsContainer" style="overflow-y:auto;flex-grow:1;"></div>
     <div class="mt-3 pt-3 text-center border-top"><span class="d-block mb-1 fs-5">TOTAL COMERCIO</span><div class="total-amount text-warning" id="comTotalGeneral">$ 0.00</div></div>
+    <button class="btn btn-light w-100 mt-3 fw-bold" onclick="verRecibos('com')">🧾 Armar recibo(s) para rellenar</button>
   </div></div>
 </div></div>
 
@@ -250,8 +292,45 @@ details summary{cursor:pointer;color:var(--v2);font-weight:600}
     <h3 class="mb-3 text-center border-bottom pb-2">Recibo - Cementerio</h3>
     <div id="cemTicketsContainer" style="overflow-y:auto;flex-grow:1;"></div>
     <div class="mt-3 pt-3 text-center border-top"><span class="d-block mb-1 fs-5">TOTAL CEMENTERIO</span><div class="total-amount text-warning" id="cemTotalGeneral">$ 0.00</div></div>
+    <button class="btn btn-light w-100 mt-3 fw-bold" onclick="verRecibos('cem')">🧾 Armar recibo(s) para rellenar</button>
   </div></div>
 </div></div>
+
+<!-- RECIBOS -->
+<div class="tab-pane fade" id="recibos">
+  <div class="card card-custom p-4 mb-3 no-print">
+    <h5 class="section-title">Recibos (modelo del talonario)</h5>
+    <p class="mb-2">Calculá en <b>Patentes, Inmobiliario, Comercio o Cementerio</b> y tocá <b>🧾 Armar recibo(s) para rellenar</b>: acá aparece cada recibo con los importes en su renglón, igual que el talonario. Todo se puede corregir escribiendo encima. Si el vehículo debe años anteriores salen <b>2 recibos</b> (años anteriores y año actual).</p>
+    <div class="row g-2 align-items-end">
+      <div class="col-md-3 col-6"><label class="form-label small mb-0">Meses de mora (carnet)</label><input type="number" min="0" value="0" class="form-control form-control-sm" id="recMora"></div>
+      <div class="col-md-9"><div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-outline-success btn-sm" onclick="recCarnet('g',true)">Carnet completo general</button>
+        <button class="btn btn-outline-success btn-sm" onclick="recCarnet('e',true)">Carnet completo especial</button>
+        <button class="btn btn-outline-success btn-sm" onclick="recCarnet('g',false)">Talón anual general</button>
+        <button class="btn btn-outline-success btn-sm" onclick="recCarnet('e',false)">Talón anual especial</button>
+        <button class="btn btn-outline-secondary btn-sm" onclick="recBlanco()">Recibo en blanco</button>
+      </div></div>
+    </div>
+    <div class="d-flex gap-2 mt-3"><button class="btn btn-success flex-fill" onclick="imprimirRecibos()">🖨️ Imprimir / Guardar PDF</button><button class="btn btn-outline-danger" onclick="limpiarRecibos2()">Borrar recibos</button></div>
+  </div>
+  <div id="recLista"></div>
+  <div class="card card-custom p-4 mt-3 no-print">
+    <h5 class="section-title">Cómo se rellena cada caso</h5>
+    <div class="table-responsive"><table class="table table-sm align-middle small mb-0">
+      <thead><tr><th>Caso</th><th>Cuántos recibos</th><th>Qué va en cada renglón</th></tr></thead><tbody>
+      <tr><td><b>Patente de vehículo ya asentado, sin deuda anterior</b></td><td>1</td><td>Art. 23 Derecho Oficina (solicitud C) · Art. 57 auto / 58 camioneta, furgón, acoplado / 59 moto: marca, modelo, motor, dominio, Cuota Nº <i>Total</i>, Año del cobro e importe de la patente · Multas y recargos: Art. 67 <i>Recargo por mora</i> (solo si hay mora).</td></tr>
+      <tr><td><b>Vehículo que debe años anteriores</b></td><td>2</td><td><b>Recibo 1:</b> años anteriores, en Año se escribe el período (ej. 2024 al 2026), Cuota Nº <i>Total</i>, importe = patente × cantidad de años, y mora Art. 67 de esos años. <b>Recibo 2:</b> solo el año actual con su mora. Cada recibo lleva su derecho de oficina.</td></tr>
+      <tr><td><b>Alta de usado de otro municipio</b></td><td>1</td><td>Art. 23 oficina (C) · patente Art. 57/58/59 (una sola base) · Multas y recargos: Art. 65 <i>Recargo x Mora Insc.</i> · Otros ingresos: Art. 64 <i>Inscripción Patente Automotor</i> (10% de la patente). Si se hace la baja a la vez: Art. 61 libre gravamen y Art. 23 oficina de baja.</td></tr>
+      <tr><td><b>0KM</b></td><td>1</td><td>Art. 23 oficina (C) · patente proporcional al mes de la factura (Art. 63) · Otros ingresos: Art. 64 inscripción 10% sobre la patente anual completa.</td></tr>
+      <tr><td><b>Libre deuda y baja</b></td><td>1</td><td>Art. 23 oficina (E) · Otros ingresos: Art. 61 certificado de libre gravamen.</td></tr>
+      <tr><td><b>Inmobiliario y tasas</b></td><td>1 o 2 (atrasados / año actual)</td><td>Art. 23 oficina (G) · Imp. Inmobiliario Art. 1 (urbano, letra A o B, o asfalto) o Art. 2 (quintas), Cuota Nº <i>Total</i> y año · Tasas y Servicios Art. 74 · Multas y recargos: Art. 4 mora del inmobiliario y Art. 74 mora de las tasas. Manzana, parcela, lote y medidas se escriben a mano.</td></tr>
+      <tr><td><b>Comercio</b></td><td>1</td><td>Derecho de industria y comercio: Art. 27, negocio, categoría (letra), cuota y año · Multas: Art. 29 mora · Libreta de sanidad en Otros ingresos (Art. 32 nueva / 33 renovación). Habilitación inicial: Art. 26 en <i>Solicitud apertura negocio</i>.</td></tr>
+      <tr><td><b>Cementerio</b></td><td>1 por concepto</td><td>Art. 23 oficina (H) · Otros ingresos: Art. 24 limpieza (años atrasados en un recibo y el año actual en otro) o Art. 25 nicho · Multas: Art. 24 mora.</td></tr>
+      <tr><td><b>Carnet completo / talón</b></td><td>1</td><td>Art. 23 oficina (M) · Art. 46 otorgar carnet (solo carnet completo) · Art. 47 habilitación anual · Multas: Art. 50 si pasó el cumpleaños.</td></tr>
+      </tbody></table></div>
+    <p class="small text-muted mt-2 mb-0">Los artículos son los de la Ordenanza Impositiva 2027. Lo que no figura en los recibos de ejemplo (por ejemplo la mora de patentes al día, Art. 67) está tomado de la ordenanza: si en la oficina usan otro artículo, se cambia en el renglón.</p>
+  </div>
+</div>
 
 <!-- CONSTANCIAS -->
 <div class="tab-pane fade" id="documentos"><div class="row">
@@ -334,18 +413,20 @@ motocicleta:{categorias:["DESDE 50 A 150 CC","DE 151 A 300 CC","DE 301 A 500 CC"
 camioneta:{categorias:["DESDE 1500 A 2250 KGS","DE 2251 A 3500","DE 3501 A 4500 KGS","DE 4501A 7000 KGS","DE 7001 A 10000 KGS","DE 10001 A 13000 KGS","DE 13001 A 16000 KGS","DE 16001 A 20000 KGS","DE 20001 EN ADELANTE"],datos:{
 2026:[80000,85000,88000,90000,92000,98000,100100,105200,120000],2025:[75600,79600,84500,87500,90100,96300,98600,102300,118000],2024:[60540,77800,80300,84500,86000,92300,96000,101200,117000],2023:[52400,76300,78200,81900,84200,91000,94500,99600,115300],2022:[49600,72500,76500,78600,81000,89600,93600,97800,112400],2021:[45300,70600,73600,76800,79600,86300,91300,96300,110300],2020:[42100,65200,70900,74900,78300,84200,90200,94500,108300],2019:[40100,63500,68100,72300,75400,81200,89000,93600,106200],2018:[38600,60900,67400,69300,74600,79600,87500,91000,104700],2017:[35400,58400,65900,67800,72300,77400,84500,90800,102300],2016:[33100,56700,64300,66900,71500,75200,82600,90100,100400],2015:[31640,53600,63700,65900,69400,73000,81300,89600,99600],2014:[29500,50100,62500,65000,68300,70200,78600,88600,98700],2013:[28700,48900,61300,64900,66900,68900,76200,86900,96300],2012:[26900,45700,58700,63400,64500,67500,74500,84500,94500],2011:[24800,43600,55400,63000,62800,65200,72500,83600,93600],2010:[22700,47000,53600,62900,60300,63900,70100,82100,92500],2009:[20100,42600,51400,61800,58300,61200,68900,81300,91400],2008:[19300,39600,49630,60300,54000,59800,67400,79500,90600],2007:[19100,34500,47500,59800,51300,57800,65000,76300,89700],2006:[18500,31200,45200,59200,48600,54900,63400,74500,88500],2005:[18100,29600,43600,58100,46900,52300,61000,73200,87400],2004:[17800,28300,41000,57300,44700,50300,58600,71000,86000],2003:[17200,26300,38700,55100,42300,46000,57000,68500,84500],2002:[16400,24500,35600,54000,40600,42300,55400,64500,80200],2001:[16200,22600,33400,53400,38000,40900,53000,63200,79600],2000:[16000,21490,31900,51600,35600,38600,51000,60700,77100],1999:[15900,20360,29400,48300,32500,35000,48300,59100,72300],1998:[15700,20100,27000,45300,30000,31000,45300,58400,70300]}}};
 
-const RUBROS = [["A","Super Mercados",75000],["B","Mini Mercados",65000],["C","Venta de Bebidas, golosinas, Kiosco",20000],["D","Acopiadores de algodón en Bruto",200000],["E","Acopiadores de cereales y oleaginosas",200000],["F","Aserraderos",150000],["G","Bares/Carrito Bar",30000],["H","Bazar, ventas artículos hogar",25000],["I","Boutiques, Tiendas, Zapaterías",30000],["J","Carnicerías y Embutidos",180000],["K","Carpinterías",45000],["L","Comedores, Heladerías",40000],["M","Cooperativas",45000],["N","Elaboración Alimentos",25000],["O","Panificados, Pastelerías",35000],["P","Pollos y Avícolas",35000],["Q","Empresas Constructoras",100000],["R","Fábrica de Sodas",25000],["S","Farmacia y Perfumería",45000],["T","Gomería y Vulcanización",40000],["U","Informática, Celulares",35000],["V","Jugueterías",30000],["W","Librerías, fotocopias",32000],["X","Ladrillarías",85000],["Y","Opticas",45000],["Z","Peluquerías, Estética",30000],["Al","Agencias Quinielas",50000],["B1","Sub-agencias Quinielas",30000],["C1","Estudios Jurídicos/Contables",42000],["D1","Herrería, Tornerías",50000],["El","Taller Mecánico",55000],["F1","Taller Chapa y Pintura",60000],["G1","Taller Bicicletas/Motos",29000],["H1","Estación de Servicios",200000],["II","Venta Nafta/Lubricantes",45000],["J1","Materiales Construcción/Ferretería",75000],["K1","Frutas y Verduras",25000],["L1","Taller de Zapatos",22000],["M1","Comercios Zona Rural",20000],["N1","Salones Fiesta",70000],["01","Electrodomésticos/Muebles",60000],["P1","Locales Bailables",75000],["Q1","Lavaderos Vehículos",35000],["R1","Inmobiliarias",100000],["S1","Artículos Limpieza",21000],["T1","Artesanías",13000],["Ul","Academias Privadas",30000],["VI","Plantas Recicladoras",65000],["W1","Servicios Fúnebres",72000],["Y1","Consultorios Médicos",48000],["Z2","Servicios Postal",35000],["A2","Hoteles y Hospedajes",75000],["B2","Venta Maquinarias",140000],["C2","Gimnasios",45000],["D2","Viveros",25000],["E2","Repostería",25000],["F2","Servicio Katering",40000],["G2","Quincho-Piscina",100000]];
+const RUBROS = [["A","Academias Privadas (idiomas, gastronomía, danzas, dibujo y pinturas, etc.)",30000],["B","Acopiadores de algodón en Bruto",200000],["C","Acopiadores de cereales y oleaginosas",200000],["D","Agencias de Quinielas",50000],["E","Aserraderos",150000],["F","Bares/Carrito Bar ubicados dentro y fuera de la zona urbana",30000],["G","Bazar, ventas de artículos porcelanas, vidrios, aluminio y otros",25000],["H","Boutiques, Tiendas, Zapaterías, Zapatillerías, Marroquinería",30000],["I","Carnicerías y Embutidos en General",150000],["J","Carpinterías",45000],["K","Comedores, Heladerías, Confiterías",40000],["L","Comercios ubicados en Zona Rural",20000],["M","Consultorios Médicos",48000],["N","Cooperativas de Producción y Consumo",45000],["O","Chacinados",40000],["P","Elaboración de Panificados, Pastelerías",35000],["Q","Elaboración de Productos Alimenticios (pastas, dulces)",25000],["R","Empresas Constructoras",100000],["S","Envasadora de agua",48000],["T","Estación de Servicios",200000],["U","Estudios Jurídicos, Contables y Gestoras",42000],["V","Fábrica de Sodas en sifones",25000],["W","Farmacia y Perfumería",45000],["X","Gimnasios",45000],["Y","Gomería y Taller de Vulcanización",40000],["Z","Hoteles y Hospedajes",75000],["A1","Informática, Computación, venta de celulares y accesorios, video juegos",35000],["B1","Inmobiliarias",100000],["C1","Jugueterías",30000],["D1","Ladrillarías (elaboración y ventas)",85000],["E1","Lavaderos de Autos, Motos, Vehículos en General",35000],["F1","Librerías, venta de artículos escolares y fotocopias",32000],["G1","Locales Bailables",75000],["H1","Mini Mercados",65000],["I1","Ópticas (venta de anteojos bajo receta)",45000],["J1","Peluquerías, Manicuras, Pedicuras, Masajista",30000],["K1","Plantas Recicladoras, compra venta materiales reciclables (cartón, vidrio, etc.)",65000],["L1","Quincho-Piscina",100000],["M1","Salas Velatorias, Servicios Fúnebres",72000],["N1","Salones de Fiesta y Recreativos",70000],["O1","Servicio de Katering para eventos, Decoración",40000],["P1","Servicios Postal y Encomiendas",35000],["Q1","Sub-agencias de Quinielas",30000],["R1","Super Mercados",90000],["S1","Taller de Bicicletas, motos. Ventas de Repuestos",29000],["T1","Taller de Chapa y Pintura",60000],["U1","Taller de Herrería, Soldaduras, Tornerías",50000],["V1","Taller de Zapatos",22000],["W1","Taller Mecánico, Reparación y Arreglo de Automotores",55000],["Y1","Venta de Artesanías",13000],["Z2","Venta de Artículos de Limpieza en General",21000],["A2","Venta de Artículos de Repostería",25000],["B2","Venta de Artículos para el hogar, electrodomésticos, muebles",60000],["C2","Venta de Bebidas, golosinas, Kiosco",20000],["D2","Venta de chatarras",65000],["E2","Venta de Frutas y Verduras",25000],["F2","Venta de Maquinarias nuevas y usadas",140000],["G2","Venta de Materiales de Construcción y Ferreterías",75000],["H2","Venta de Nafta y Lubricantes",45000],["I2","Ventas de Pollos y Productos Avícolas",35000],["J2","Viveros",25000]];
 // ============ CONFIGURACIÓN ============
 const ORIGINAL = {
-  ejercicio:2027, montosVer:1, recargoPct:1, prescripcion:5,
+  ejercicio:2027, montosVer:2, recargoPct:1, prescripcion:5,
   inmo:{u1:7000,u2:8000,a1:9000,a2:10000,quintas:[25000,30000,35000,40000,45000,50000,55000,60000,65000,70000,75000],baldioPct:150,baldioMin:10000,abl:12000,oficina:4000},
   pat:{oficina:5000,inscripcionPct:10,libre:6000,baja:5000,km:[100,75,50,40,20,0]},
   com:{alta1:25000,alta2:15000,libNueva:20000,libRenov:10000,rubros:RUBROS.map(r=>r[2])},
+  car:{oficina:5000,gral:25000,esp:20000,habG:15000,habE:10000},
   cem:{limpieza:5000,nicho:45000,oficina:4000,vencMes:4},
   tablas:{automovil:bdPat.automovil.datos,motocicleta:bdPat.motocicleta.datos,camioneta:bdPat.camioneta.datos}
 };
 // Ejercicio 2027: los montos se mantienen, la fila 2027 de cada tabla copia la de 2026
 for(const t of Object.values(ORIGINAL.tablas)) if(!t[2027]) t[2027] = t[2026].slice();
+const REC = {inmo:[],pat:[],com:[],cem:[]}; let RECIBOS = [];
 const copia = o => JSON.parse(JSON.stringify(o));
 const CLAVE = 'napenay_config_v1';
 function mezclar(base, extra){
@@ -355,8 +436,11 @@ function mezclar(base, extra){
 }
 let CFG = copia(ORIGINAL);
 try { const g = localStorage.getItem(CLAVE); if(g){ const j = JSON.parse(g); CFG = mezclar(ORIGINAL, j);
-  // Ordenanza Impositiva 2027: actualiza los importes inmobiliarios guardados antes (una sola vez)
-  if(j.montosVer !== ORIGINAL.montosVer){ const o = copia(ORIGINAL.inmo); for(const k of ['u1','u2','a1','a2','quintas']) CFG.inmo[k] = o[k]; CFG.montosVer = ORIGINAL.montosVer; try{ localStorage.setItem(CLAVE, JSON.stringify(CFG)); }catch(e){} } } } catch(e){}
+  // Ordenanza Impositiva 2027: actualiza los importes guardados antes (una sola vez por versión)
+  const v0 = j.montosVer||0, o = copia(ORIGINAL);
+  if(v0 < 1){ for(const k of ['u1','u2','a1','a2','quintas']) CFG.inmo[k] = o.inmo[k]; }
+  if(v0 < 2){ CFG.com.rubros = o.com.rubros; CFG.montosVer = ORIGINAL.montosVer; try{ localStorage.setItem(CLAVE, JSON.stringify(CFG)); }catch(e){} }
+  } } catch(e){}
 let BORRADOR = copia(CFG);
 
 const fmt = new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS'});
@@ -424,6 +508,8 @@ function calcInmobiliario(){
   const anual = base+baldio;
   desde = topeDeuda('inmoDeudaDesde', desde, anioActual);
   let html='', gran=0;
+  REC.inmo = [];
+  const artInmo = tipo==='urbano' ? ('1-'+($('inmoSuperficie').value==='hasta1000'?'A':'B')+($('inmoAsfalto').value==='asfalto'?' asf.':'')) : ('2-'+'ABCDEFGHIJK'[$('inmoHas').value]);
   const recibo = (titulo, num, anios, meses) => {
     const inmo = anual*anios, mInmo = inmo*meses*p/100;
     const abl = cobraAbl ? c.abl*anios : 0, mAbl = abl*meses*p/100;
@@ -436,8 +522,15 @@ function calcInmobiliario(){
     if(cobraOficina){ total += c.oficina; h += fila('Derecho de Oficina:','+ '+fmt.format(c.oficina),'text-primary mt-1 border-top pt-1'); }
     gran += total;
     html += ticket(titulo, h + totalFila(`Total Recibo ${num}:`, total));
+    const yrs = num===1 ? (desde===hasta?String(desde):`${desde} al ${hasta}`) : String(anioActual);
+    REC.inmo.push(nuevoRecibo({titulo, rubro:'Inmobiliario', concepto:`Impuesto inmobiliario${cobraAbl?' + tasas':''} ${yrs}`,
+      of: cobraOficina ? {art:'23', sol:'G', imp:c.oficina} : null,
+      grav: {art:'', manz:'', parc:'', lote:'', frente:'', fondo:'', sub:'', m2:''},
+      inmo: {art: artInmo+(baldio?' y 5':''), cuota:'Total '+yrs, imp: inmo},
+      tasas: cobraAbl ? {art:'74', cuota:'Total '+yrs, imp: abl} : null,
+      mul: [mInmo>0?{art:'4', conc:'Recargo por mora inmobiliario', imp:mInmo}:null, (cobraAbl&&mAbl>0)?{art:'74', conc:'Recargo por mora tasas', imp:mAbl}:null].filter(Boolean)}));
   };
-  const hasta = anioActual-1;
+  var hasta = anioActual-1;
   if(desde<=hasta){ const n=hasta-desde+1; recibo(`Recibo 1: Años Atrasados (${desde} al ${hasta})`,1,n,n*12); }
   if($('inmoIncluirActual').checked) recibo(`Recibo 2: Año Actual (${anioActual})`,2,1,mesActual);
   $('inmoTicketsContainer').innerHTML = html;
@@ -511,6 +604,7 @@ function calcPatentes(){
     }
   }
   let html='', gran=0;
+  REC.pat = [];
   const oficina = fila('Derecho de Oficina:','+ '+fmt.format(c.oficina),'text-primary');
   if(tr==='0km'){
     const pct = c.km[$('patMesCompra0km').value];
@@ -521,6 +615,8 @@ function calcPatentes(){
       fila('Patente Proporcional (Art. 63):',fmt.format(prop),'fw-bold text-success') +
       fila(`Inscripción Inicial (${c.inscripcionPct}%):`,'+ '+fmt.format(insc),'fw-bold text-warning') +
       oficina + totalFila('Total 0KM:',gran));
+    REC.pat.push(nuevoRecibo({titulo:`Inscripción 0KM (${anio})`, rubro:'Patente', concepto:`Patente ${anio} (${pct}%) + Insc.`, of:{art:'23',sol:'C',imp:c.oficina},
+      pat: patLinea(prop, String(anio), `Prop. ${pct}%`), otros:[{art:'64', conc:'Inscripción Patente Automotor', imp:insc}]}));
   } else if(tr==='cobro'){
     let desde = parseInt($('patDeudaDesde').value)||anio;
     desde = topeDeuda('patDeudaDesde', desde, anio);
@@ -530,11 +626,16 @@ function calcPatentes(){
       gran += total;
       html += ticket(`Recibo: Patentes Atrasadas (${desde}-${hasta})`,
         fila('Deuda Patente Base:',fmt.format(deuda)) + fila(`Recargo Mora (${meses*p}%):`,'+ '+fmt.format(rec),'text-danger') + oficina + totalFila('Total Atrasadas:',total));
+      const yrs = desde===hasta ? String(desde) : `${desde} al ${hasta}`;
+      REC.pat.push(nuevoRecibo({titulo:`Patentes atrasadas (${yrs})`, rubro:'Patente', concepto:`Patente ${yrs}`, of:{art:'23',sol:'C',imp:c.oficina},
+        pat: patLinea(deuda, yrs, 'Total'), mul:[{art:'67', conc:'Recargo por mora', imp:rec}]}));
     }
     const rec = base*mes*p/100, total = base+rec+c.oficina;
     gran += total;
     html += ticket(`Recibo: Patente Año Actual (${anio})`,
       fila('Deuda Patente Base:',fmt.format(base)) + fila(`Recargo Mora (${mes*p}%):`,'+ '+fmt.format(rec),'text-danger') + oficina + totalFila('Total Actual:',total));
+    REC.pat.push(nuevoRecibo({titulo:`Patente año actual (${anio})`, rubro:'Patente', concepto:`Patente ${anio}`, of:{art:'23',sol:'C',imp:c.oficina},
+      pat: patLinea(base, String(anio), 'Total'), mul: rec>0 ? [{art:'67', conc:'Recargo por mora', imp:rec}] : []}));
   } else if(tr==='alta_usado'){
     const mesLD = parseInt($('patMesUltimoPagoOtro').value)||1;
     const anioLD = parseInt($('patAnioUltimoPagoOtro').value);
@@ -551,10 +652,16 @@ function calcPatentes(){
     html = ticket('Recibo: Alta Usado (Cálculo Único)',
       det + fila(`Inscripción Inicial (${c.inscripcionPct}%):`,'+ '+fmt.format(insc),'fw-bold text-warning border-top mt-2 pt-2') +
       fila('Derecho Oficina (Alta):','+ '+fmt.format(c.oficina),'text-primary') + baja + totalFila('Total Alta:',total));
+    const otr = [{art:'64', conc:'Inscripción Patente Automotor', imp:insc}];
+    if($('patBajaSimultanea').checked){ otr.push({art:'61', conc:'Certificado libre gravamen', imp:c.libre}); otr.push({art:'23', conc:'Derecho oficina baja (inc. E)', imp:c.baja}); }
+    REC.pat.push(nuevoRecibo({titulo:`Alta de usado ${anio}`, rubro:'Patente', concepto:'Patente + Insc.', of:{art:'23',sol:'C',imp:c.oficina},
+      pat: patLinea(deuda, String(anio), 'Total'), mul: rec>0 ? [{art:'65', conc:'Recargo x Mora Insc.', imp:rec}] : [], otros: otr}));
   } else {
     gran = c.libre+c.baja;
     html = ticket('Recibo: Libre Deuda y Baja',
       fila('Cert. Libre Gravamen:',fmt.format(c.libre),'text-danger') + fila('Derecho Oficina Baja:','+ '+fmt.format(c.baja),'text-primary') + totalFila('Total Baja:',gran));
+    REC.pat.push(nuevoRecibo({titulo:'Libre deuda y baja', rubro:'Patente', concepto:'Libre deuda y baja de automotor', of:{art:'23',sol:'E',imp:c.baja},
+      otros:[{art:'61', conc:'Certificado libre gravamen', imp:c.libre}]}));
   }
   $('patTicketsContainer').innerHTML = html;
   $('patTotalGeneral').innerText = fmt.format(gran);
@@ -568,17 +675,26 @@ function toggleComercio(){
 }
 function calcComercio(){
   let html='', gran=0;
+  REC.com = [];
   if($('comTramite').value==='anual'){
     const base = parseFloat($('comRubro').value), cuotas = parseInt($('comCuotas').value)||0;
     const rec = base*cuotas*CFG.recargoPct/100;
     gran = base+rec;
     html = ticket('Derecho Comercial Anual', fila('Base Anual:',fmt.format(base)) + fila(`Mora (${CFG.recargoPct}% x ${cuotas} cuotas):`,'+ '+fmt.format(rec),'text-danger') + totalFila('Subtotal:',gran));
     if($('comLibretaRenovacion').checked){ gran+=CFG.com.libRenov; html += ticket('Libreta de Sanidad (Renovación)', fila('Costo Anual:',fmt.format(CFG.com.libRenov))); }
+    const ri = $('comRubro').selectedIndex, anioC = parseInt($('comAnioPago').value)||anioHoy;
+    REC.com.push(nuevoRecibo({titulo:'Derecho comercial '+anioC, rubro:'Comercio', concepto:`Derecho de comercio ${anioC}`,
+      com:{art:'27', neg:RUBROS[ri][1], cat:RUBROS[ri][0], cuota: cuotas>=6?'Total':cuotas+' cuota(s)', anio:String(anioC), act:'', imp:base},
+      mul: rec>0 ? [{art:'29', conc:'Recargo por mora', imp:rec}] : [],
+      otros: $('comLibretaRenovacion').checked ? [{art:'33', conc:'Habilitación anual libreta de sanidad', imp:CFG.com.libRenov}] : []}));
   } else {
     const alta = parseFloat($('comCatAlta').value);
     gran = alta;
     html = ticket('Habilitación Inicial', fila('Derecho Alta:',fmt.format(alta),'fw-bold'));
     if($('comLibretaNueva').checked){ gran+=CFG.com.libNueva; html += ticket('Libreta de Sanidad (Nueva)', fila('Alta Libreta:',fmt.format(CFG.com.libNueva))); }
+    REC.com.push(nuevoRecibo({titulo:'Habilitación inicial', rubro:'Comercio', concepto:'Habilitación de comercio',
+      ape:{art:'26', cat:$('comCatAlta').selectedIndex===0?'1ra':'2da', anio:String(anioHoy), imp:alta},
+      otros: $('comLibretaNueva').checked ? [{art:'32', conc:'Libreta de sanidad (otorgamiento)', imp:CFG.com.libNueva}] : []}));
   }
   $('comTicketsContainer').innerHTML = html;
   $('comTotalGeneral').innerText = fmt.format(gran);
@@ -588,6 +704,8 @@ function calcComercio(){
 function calcCementerio(){
   const c = CFG.cem, p = CFG.recargoPct, of = $('cemOficina').checked;
   let html='', gran=0;
+  REC.cem = [];
+  const ofI = () => of ? {art:'23', sol:'H', imp:c.oficina} : null;
   const lineaOf = () => of ? fila('Derecho de Oficina:','+ '+fmt.format(c.oficina),'text-primary mt-1 border-top pt-1') : '';
   const conOf = v => v + (of?c.oficina:0);
   if($('cemLimpieza').checked){
@@ -599,18 +717,23 @@ function calcCementerio(){
       gran += total;
       html += ticket(`Recibo 1: Limpieza Atrasados (${desde} al ${hasta})`,
         fila(`Base (${fmt.format(c.limpieza)} x ${n} años):`,fmt.format(deuda),'text-muted small') + fila(`Recargo Mora (${meses*p}%):`,'+ '+fmt.format(rec),'text-danger') + lineaOf() + totalFila('Total Recibo 1:',total));
+      REC.cem.push(nuevoRecibo({titulo:`Limpieza atrasada (${desde} al ${hasta})`, rubro:'Cementerio', concepto:`Limpieza cementerio ${desde===hasta?desde:desde+' al '+hasta}`, of:ofI(),
+        otros:[{art:'24', conc:`Limpieza cementerio ${desde===hasta?desde:desde+' al '+hasta}`, imp:deuda}], mul:[{art:'24', conc:'Recargo por mora', imp:rec}]}));
     }
     if($('cemIncluirActual').checked){
       const meses = Math.max(mes-c.vencMes,0), rec = c.limpieza*meses*p/100, total = conOf(c.limpieza+rec);
       gran += total;
       html += ticket(`Recibo 2: Limpieza Año Actual (${anio})`,
         fila('Base Año Actual:',fmt.format(c.limpieza),'text-muted small') + fila(`Recargo Mora (${meses*p}% - Venc. Abril):`,'+ '+fmt.format(rec),'text-danger') + lineaOf() + totalFila('Total Recibo 2:',total));
+      REC.cem.push(nuevoRecibo({titulo:`Limpieza ${anio}`, rubro:'Cementerio', concepto:`Limpieza cementerio ${anio}`, of:ofI(),
+        otros:[{art:'24', conc:`Limpieza cementerio ${anio}`, imp:c.limpieza}], mul: rec>0 ? [{art:'24', conc:'Recargo por mora', imp:rec}] : []}));
     }
   }
   if($('cemVentaNicho').checked){
     const total = conOf(c.nicho);
     gran += total;
     html += ticket('Recibo: Venta de Nicho/Parcela', fila('Costo Único (Art. 25):',fmt.format(c.nicho),'fw-bold text-warning') + lineaOf() + totalFila('Total Venta:',total));
+    REC.cem.push(nuevoRecibo({titulo:'Venta de nicho / parcela', rubro:'Cementerio', concepto:'Venta de nicho / parcela', of:ofI(), otros:[{art:'25', conc:'Venta de nicho o parcela', imp:c.nicho}]}));
   }
   $('cemTicketsContainer').innerHTML = html;
   $('cemTotalGeneral').innerText = fmt.format(gran);
@@ -623,6 +746,7 @@ const GRUPOS = [
    ['pat.km.0','0KM Ene-Mar (% que paga)'],['pat.km.1','0KM Abr-Jun (%)'],['pat.km.2','0KM Jul-Ago (%)'],['pat.km.3','0KM Sep-Oct (%)'],['pat.km.4','0KM Nov-20 Dic (%)'],['pat.km.5','0KM 21-31 Dic (%)']]],
  ['Inmobiliario y ABL',[['inmo.u1','Tierra hasta 1000 m²'],['inmo.u2','Tierra más de 1000 m²'],['inmo.a1','Asfalto hasta 1000 m²'],['inmo.a2','Asfalto más de 1000 m²'],['inmo.baldioPct','Baldío (% recargo)'],['inmo.baldioMin','Baldío (mínimo $)'],['inmo.abl','Tasas ABL anual'],['inmo.oficina','Derecho de oficina'],
    ...['0-5','5-10','10-15','15-20','20-25','25-30','30-35','35-40','40-45','45-50','+50'].map((h,i)=>['inmo.quintas.'+i,`Quinta ${h} Has.`])]],
+ ['Carnet de conducir',[['car.oficina','Derecho de oficina (Art. 23)'],['car.gral','Carnet general 5 años (Art. 46 A)'],['car.esp','Carnet especial motos (Art. 46 B)'],['car.habG','Habilitación anual general (Art. 47 A)'],['car.habE','Habilitación anual especial (Art. 47 B)']]],
  ['Comercio y Cementerio',[['com.alta1','Habilitación 1ra categoría'],['com.alta2','Habilitación 2da categoría'],['com.libNueva','Libreta sanidad nueva'],['com.libRenov','Libreta sanidad renovación'],['cem.limpieza','Limpieza cementerio anual'],['cem.nicho','Venta de nicho'],['cem.oficina','Derecho de oficina cementerio'],['cem.vencMes','Mes de vencimiento limpieza']]]
 ];
 const campoCfg = (ruta,label,col='col-6') => `<div class="${col}"><label class="form-label small mb-0">${label}</label><input type="number" min="0" class="form-control form-control-sm" data-ruta="${ruta}" value="${leer(BORRADOR,ruta)}"></div>`;
@@ -670,11 +794,11 @@ async function importarConfig(inp){
 }
 function restaurarConfig(){ if(confirm('¿Volver a los montos originales? Toca Guardar después para confirmar.')){ BORRADOR = copia(ORIGINAL); pintarConfig(); avisar('Montos originales cargados. Tocá Guardar para confirmar.'); } }
 function cargar2027(){
-  Object.assign(BORRADOR.inmo,{u1:7000,u2:8000,a1:9000,a2:10000,quintas:[25000,30000,35000,40000,45000,50000,55000,60000,65000,70000,75000],baldioPct:150,baldioMin:20000,abl:12000,oficina:4000});
-  Object.assign(BORRADOR.pat,{oficina:5000,inscripcionPct:10,libre:6000,baja:5000});
-  BORRADOR.com.rubros[0]=90000;
+  const o = copia(ORIGINAL);
+  for(const k of ['u1','u2','a1','a2','quintas']) BORRADOR.inmo[k] = o.inmo[k];
+  BORRADOR.com.rubros = o.com.rubros;
   pintarConfig();
-  avisar('Montos de la Impositiva 2027 cargados (la tabla de patentes NO se cambia). Revisalos y tocá Guardar.');
+  avisar('Se cargaron los montos de la Impositiva 2027 de inmobiliario y de comercio. Revisalos y tocá Guardar.');
 }
 // ============ CONSTANCIAS CON FOTO ============
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1116,6 +1240,144 @@ async function cargarPDF(f){
     leerFoto();
   }catch(e){ est.textContent='No pude abrir ese PDF. Probá con una foto.'; }
 }
+
+// ============ RECIBOS (réplica del talonario) ============
+const MES_L = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const numAR = n => new Intl.NumberFormat('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n||0);
+const aNum = t => { const v = parseFloat(String(t).replace(/\./g,'').replace(',','.')); return isFinite(v) ? v : 0; };
+function datosVeh(){
+  const v = id => ($(id)?.value||'').trim().toUpperCase();
+  return {marca:v('d_marca'), modelo:v('d_modelo'), motor:v('d_motor'), dominio:v('d_dominio'), titular:v('d_titular'), dni:v('d_dni'), anio:v('d_anio')};
+}
+function nuevoRecibo(o){
+  const h = new Date(), d = datosVeh();
+  const r = Object.assign({titulo:'', rubro:'', concepto:'', nro:'', senor:'', dom:'', mul:[], otros:[],
+    dia:String(h.getDate()), mes:MES_L[h.getMonth()], anio:String(h.getFullYear()), vto:'30/01/'+(h.getFullYear()+1)}, o);
+  if(o.pat || o.rubro==='Patente') r.senor = d.titular ? d.titular+(d.dni?' DNI '+d.dni:'') : '';
+  r.mul = r.mul.slice(); r.otros = r.otros.slice();
+  while(r.mul.length<2) r.mul.push({art:'',conc:'',imp:0});
+  while(r.otros.length<2) r.otros.push({art:'',conc:'',imp:0});
+  return r;
+}
+function patLinea(imp, anioTxt, cuota){
+  const d = datosVeh(), tipo = $('patTipo').value;
+  const art = tipo==='motocicleta' ? '59' : tipo==='camioneta' ? '58' : '57';
+  const auto = tipo==='motocicleta' ? 'Moto' : tipo==='camioneta' ? 'Camioneta' : 'Auto';
+  const mod = parseInt($('patAnio').value)||'';
+  return {art, auto, insc:'', marca:d.marca, modelo:d.modelo, motor:d.motor, dominio:d.dominio, cuota, extra: mod?`(${mod})`:'', anio:anioTxt, imp};
+}
+const getP = (o,p) => p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+const setP = (o,p,v) => { const a=p.split('.'), u=a.pop(); const t=a.reduce((x,k)=>x[k],o); t[u]=v; };
+function sumaRec(r){
+  let t = 0; const add = x => { if(x) t += +x.imp||0; };
+  ['of','pat','car','hab','com','ape','inmo','tasas'].forEach(k=>add(r[k])); r.mul.forEach(add); r.otros.forEach(add);
+  return t;
+}
+function recHTML(r,i){
+  const I = (p,fx='1',cls='',ph='') => `<input class="hw ${cls}" data-r="${i}" data-p="${p}" value="${esc(getP(r,p)??'')}" placeholder="${ph}" style="flex:${fx==='0'?'0 0 auto':fx}">`;
+  const IMP = p => `<input class="hw imp" data-r="${i}" data-p="${p}" inputmode="decimal" value="${getP(r,p)?numAR(getP(r,p)):''}">`;
+  const ln = (...xs) => `<div class="ln">${xs.join('')}</div>`;
+  const row = (left,p) => `<div class="rr"><div class="rl">${left}</div><div class="ri">${p?IMP(p):''}</div></div>`;
+  const sec = t => `<div class="rs">${t}</div>`;
+  const has = k => r[k]!=null;
+  const z = (k,o) => has(k) ? '' : '';
+  const g = r.grav||{};
+  let h = `<div class="rec" data-i="${i}">
+   <div class="rec-top"><div class="rec-logo">${LOGO?`<img src="${LOGO}">`:''}</div>
+     <div class="rec-tit"><b>Municipalidad de NAPENAY</b><br><span>DEP. INDEPENDENCIA<br>PROVINCIA DEL CHACO</span></div>
+     <div class="rec-nro">Nº ${I('nro','0','nro','_____')}</div></div>
+   ${ln('<span>Señor</span>',I('senor'))}
+   ${ln('<span>Domiciliado en:</span>',I('dom'))}
+   ${ln('<span>A abonado la suma de pesos:</span>','<input class="hw sumapesos" data-sum="'+i+'" readonly style="flex:1">')}
+   ${ln('<span>Por los conceptos que se detallan a continuación:</span>',I('concepto'))}
+   ${ln('<span>RUBRO</span>',I('rubro'))}
+   <div class="rec-cab"><span>C O N C E P T O S</span><span>IMPORTE</span></div>`;
+  const of = r.of||{art:'',sol:'',imp:0};
+  h += row(ln('<span>Art</span>',I('of.art','0','a'),'<span>) Derecho Oficina - Solicitud</span>',I('of.sol','0','a')),'of.imp');
+  const P = r.pat||{art:'',auto:'',insc:'',marca:'',modelo:'',motor:'',dominio:'',cuota:'',extra:'',anio:'',imp:0};
+  h += row(ln('<span>Art</span>',I('pat.art','0','a'),'<span>) PATENTE VEHICULOS EN GRAL. Automotor</span>',I('pat.auto'),'<span>Insc.</span>',I('pat.insc'))+
+    ln('<span>Marca</span>',I('pat.marca'),'<span>Modelo</span>',I('pat.modelo'),'<span>Motor Nº</span>',I('pat.motor'))+
+    ln('<span>Dominio Nº</span>',I('pat.dominio'),'<span>Cuota Nº</span>',I('pat.cuota'))+
+    ln(I('pat.extra'),'<span>Año</span>',I('pat.anio')),'pat.imp');
+  h += sec('CARNET DE CONDUCTOR');
+  const C = r.car||{art:'',nro:'',cat:'',imp:0}, H = r.hab||{art:'',nro:'',cat:'',anio:'',imp:0};
+  h += row(ln('<span>Art</span>',I('car.art','0','a'),'<span>) por otorgar Carnet de Conductor Nº</span>',I('car.nro'),'<span>Categoria</span>',I('car.cat'))+
+    ln('<span>Válido por 5 (cinco) años a partir de la fecha</span>',I('car.fecha')),'car.imp');
+  h += row(ln('<span>Art</span>',I('hab.art','0','a'),'<span>) Habilitación anual Carnet Nº</span>',I('hab.nro'),'<span>Categoria</span>',I('hab.cat'))+
+    ln('<span>Año</span>',I('hab.anio')),'hab.imp');
+  h += row(ln('<span>Art</span>',I('hic.art','0','a'),'<span>) HABILITACIÓN DE INDUSTRIA Y COMERCIO</span>')+ln('<span>Ramos</span>',I('hic.ramos'),'<span>Categoria</span>',I('hic.cat')),'hic.imp');
+  h += row(ln('<span>Art</span>',I('ape.art','0','a'),'<span>) Solicitud Apertura Negocio Categoria</span>',I('ape.cat'))+ln('<span>Año</span>',I('ape.anio')),'ape.imp');
+  h += sec('DERECHO DE INDUSTRIA Y COMERCIO');
+  h += row(ln('<span>Art</span>',I('com.art','0','a'),'<span>) Negocio</span>',I('com.neg'),'<span>Categoria</span>',I('com.cat','0','c'))+
+    ln('<span>Cuota Nº</span>',I('com.cuota'),'<span>Año</span>',I('com.anio'),'<span>Actividad</span>',I('com.act')),'com.imp');
+  h += sec('PESAS Y MEDIDAS');
+  h += row(ln('<span>Art</span>',I('pm.art','0','a'),'<span>) Balanza</span>',I('pm.bal'),'<span>Kg. Báscula</span>',I('pm.bas'))+ln('<span>p/ Pesar Vehículos</span>',I('pm.veh'),'<span>Kgs.</span>',I('pm.kgs'),'<span>Año</span>',I('pm.anio')),'pm.imp');
+  h += row(ln('<span>ABASTO EN GRAL. Art</span>',I('ab.art','0','a'),'<span>) Faenamiento en el Matadero Municipal</span>')+ln('<span>Mas de</span>',I('ab.mas'),'<span>Vacunos</span>',I('ab.vac')),'ab.imp');
+  h += row(ln('<span>VENDEDORES AMBULANTES Art</span>',I('va.art','0','a'),'<span>) Concepto</span>',I('va.conc'))+ln('<span>Tiempo Aut.</span>',I('va.tiempo')),'va.imp');
+  h += row(ln('<span>GRAVAMEN SOBRE LA PROPIEDAD Art.</span>',I('grav.art','0','a'),'<span>)</span>')+
+    ln('<span>Manz</span>',I('grav.manz'),'<span>Parc.</span>',I('grav.parc'),'<span>Lote</span>',I('grav.lote'),'<span>Frente</span>',I('grav.frente'),'<span>Fondo</span>',I('grav.fondo'))+
+    ln('<span>Sub Total</span>',I('grav.sub'),'<span>a $ el m2</span>',I('grav.m2')),'');
+  h += row(ln('<span>Imp. Inmobiliario Art.</span>',I('inmo.art','0','a'),'<span>) Cuota Nº</span>',I('inmo.cuota')),'inmo.imp');
+  h += row(ln('<span>Tasas y Servicios Art.</span>',I('tasas.art','0','a'),'<span>) Cuota Nº</span>',I('tasas.cuota')),'tasas.imp');
+  h += sec('MULTAS Y RECARGOS');
+  r.mul.forEach((m,k)=>{ h += row(ln('<span>Art</span>',I('mul.'+k+'.art','0','a'),'<span>Concepto</span>',I('mul.'+k+'.conc')),'mul.'+k+'.imp'); });
+  r.otros.forEach((m,k)=>{ h += row(ln('<span>'+(k?'':'OTROS INGRESOS ')+'Art</span>',I('otros.'+k+'.art','0','a'),'<span>)</span>',I('otros.'+k+'.conc')),'otros.'+k+'.imp'); });
+  h += `<div class="rr tot"><div class="rl"></div><div class="ri"><b>TOTAL $</b> <input class="hw imp tot-in" data-tot="${i}" readonly></div></div>
+   <div class="rec-pie"><span>Napenay</span>${I('dia','0','d')}<span>de</span>${I('mes','0','m')}<span>de</span>${I('anio','0','d')}
+     <span class="sp"></span><div class="firma">FIRMA</div></div>
+   <div class="rec-vto">Vto. ${I('vto','0','m')}</div>
+  </div>`;
+  return h;
+}
+function actualizarTotales(){
+  document.querySelectorAll('.rec').forEach(el=>{
+    const i = +el.dataset.i, t = sumaRec(RECIBOS[i]);
+    el.querySelector('.tot-in').value = numAR(t);
+    el.querySelector('.sumapesos').value = '$ '+numAR(t);
+  });
+}
+function pintarRecibos(){
+  $('recLista').innerHTML = RECIBOS.length ? RECIBOS.map((r,i)=>`<div class="rec-wrap"><div class="rec-cap no-print">${esc(r.titulo||'Recibo '+(i+1))}${RECIBOS.length>1?` <small class="text-muted">(recibo ${i+1} de ${RECIBOS.length})</small>`:''}</div>${recHTML(r,i)}</div>`).join('')
+    : '<div class="text-muted p-3 no-print">Todavía no hay recibos. Calculá en Patentes, Inmobiliario, Comercio o Cementerio y tocá <b>🧾 Armar recibo</b>, o usá los botones de Carnet de arriba.</div>';
+  actualizarTotales();
+}
+$('recLista').addEventListener('input', e=>{
+  const t = e.target, i = t.dataset.r, p = t.dataset.p; if(i==null||!p) return;
+  const r = RECIBOS[i];
+  const partes = p.split('.');
+  let o = r; for(let k=0;k<partes.length-1;k++){ if(o[partes[k]]==null) o[partes[k]] = {}; o = o[partes[k]]; }
+  o[partes.at(-1)] = t.classList.contains('imp') ? aNum(t.value) : t.value;
+  actualizarTotales();
+});
+$('recLista').addEventListener('focusout', e=>{ const t=e.target; if(t.classList?.contains('imp') && t.dataset.p){ const v = getP(RECIBOS[t.dataset.r], t.dataset.p); t.value = v ? numAR(v) : ''; } });
+function verRecibos(mod){
+  if(!REC[mod].length){ alert('Primero calculá (botón verde) y después armá el recibo.'); return; }
+  RECIBOS = REC[mod]; pintarRecibos();
+  bootstrap.Tab.getOrCreateInstance(document.querySelector('[data-bs-target="#recibos"]')).show();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function recBlanco(){ RECIBOS = RECIBOS.concat([nuevoRecibo({titulo:'Recibo en blanco'})]); pintarRecibos(); }
+function recCarnet(tipo, completo){
+  const g = tipo==='g', c = CFG.car, cat = g?'GENERAL':'ESPECIAL (MOTOS)';
+  const mesesMora = Math.max(0, parseInt($('recMora').value)||0);
+  const hab = g?c.habG:c.habE, art46 = g?c.gral:c.esp, anio = String(ejercicio());
+  const mora = hab*mesesMora*CFG.recargoPct/100;
+  const r = nuevoRecibo({titulo:(completo?'Carnet completo ':'Habilitación anual (talón) ')+(g?'general':'especial'), rubro:'Carnet de conductor',
+    concepto: completo ? 'Carnet de conductor + habilitación anual' : 'Habilitación anual carnet de conductor',
+    of:{art:'23', sol:'M', imp:c.oficina},
+    car: completo ? {art:'46', nro:'', cat, fecha:'', imp:art46} : null,
+    hab: {art:'47', nro:'', cat, anio, imp:hab},
+    mul: mora>0 ? [{art:'50', conc:`Recargo habilitación anual (${mesesMora} ${mesesMora>1?'meses':'mes'})`, imp:mora}] : []});
+  if(!completo) r.of.sol = 'M';
+  RECIBOS = RECIBOS.concat([r]); pintarRecibos();
+}
+function limpiarRecibos2(){ RECIBOS = []; pintarRecibos(); }
+function imprimirRecibos(){
+  document.body.classList.add('pr-rec');
+  const fin = () => { document.body.classList.remove('pr-rec'); window.removeEventListener('afterprint', fin); };
+  window.addEventListener('afterprint', fin); window.print();
+}
+pintarRecibos();
 
 </script>
 </body>
